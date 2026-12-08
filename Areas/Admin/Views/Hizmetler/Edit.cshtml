@@ -1,0 +1,11 @@
+@model HizmetForm
+@{
+    ViewData["Title"] = "Hizmeti Düzenle";
+}
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

@@ -1,0 +1,51 @@
+.admin-sayfasi {
+    background: #f3f5f2;
+    color: #20342b;
+}
+
+.admin-ust-cubuk {
+    background: #193d32;
+    color: #fff;
+}
+
+.admin-marka {
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.admin-kullanici {
+    overflow-wrap: anywhere;
+}
+
+.admin-yan-menu {
+    background: #e7eee8;
+}
+
+.admin-yan-menu .admin-aktif-baglanti {
+    background: #245344;
+    border-radius: .375rem;
+    color: #fff;
+}
+
+.admin-yan-menu .admin-pasif-modul {
+    color: #4d5f55;
+}
+
+.admin-icerik {
+    min-width: 0;
+}
+
+@media (min-width: 768px) {
+    .admin-yerlesim {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        min-height: calc(100vh - 4rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-yan-menu .nav {
+        flex-direction: row !important;
+    }
+}

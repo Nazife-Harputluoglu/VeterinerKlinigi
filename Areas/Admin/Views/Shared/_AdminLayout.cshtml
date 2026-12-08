@@ -1,0 +1,74 @@
+@{
+    var pasifModuller = new[]
+    {
+        "Veterinerler", "Uzmanlık Alanları",
+        "Veteriner Müsaitlikleri", "Randevular", "Evcil Hayvanlar", "Aşı Kayıtları", "Üyeler"
+    };
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var klinikAktif = controller is "Klinik" or "CalismaSaatleri";
+    var hizmetAktif = controller == "Hizmetler";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Veteriner Kliniği Yönetim Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin-sayfasi">
+    <header class="admin-ust-cubuk px-3 px-lg-4 py-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <a class="admin-marka" asp-route="admin" asp-route-area="Admin"
+               asp-route-controller="Home" asp-route-action="Index">Veteriner Kliniği Yönetim Paneli</a>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="admin-kullanici">@User.Identity?.Name</span>
+                <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Home" asp-action="Index">Siteye Dön</a>
+                <form method="post" asp-area="Identity" asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Çıkış Yap</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <div class="admin-yerlesim">
+        <aside class="admin-yan-menu p-3">
+            <nav aria-label="Yönetim menüsü">
+                <ul class="nav flex-column gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Home" ? "admin-aktif-baglanti" : "text-success-emphasis")"
+                           aria-current="@(controller == "Home" ? "page" : null)" asp-route="admin"
+                           asp-route-area="Admin" asp-route-controller="Home" asp-route-action="Index">Genel Bakış</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(klinikAktif ? "admin-aktif-baglanti" : "text-success-emphasis")"
+                           aria-current="@(klinikAktif ? "true" : null)"
+                           asp-area="Admin" asp-controller="Klinik" asp-action="Index">Klinik Yönetimi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(hizmetAktif ? "admin-aktif-baglanti" : "text-success-emphasis")"
+                           aria-current="@(hizmetAktif ? "true" : null)"
+                           asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                    </li>
+                    @foreach (var modul in pasifModuller)
+                    {
+                        <li class="nav-item">
+                            <span class="nav-link admin-pasif-modul" aria-disabled="true">@modul</span>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </aside>
+        <main class="admin-icerik p-3 p-lg-4">
+            @if (TempData["Bildirim"] is string bildirim)
+            {
+                <div class="alert alert-success" role="status">@bildirim</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

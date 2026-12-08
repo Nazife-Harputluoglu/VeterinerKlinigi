@@ -1,0 +1,66 @@
+@model HizmetListesiViewModel
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-success">Hizmet Ekle</a>
+</div>
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-sm">
+        <label for="ad" class="form-label">Hizmet adı</label>
+        <input id="ad" name="ad" value="@Model.ArananAd" maxlength="100" class="form-control" />
+    </div>
+    <div class="col-sm">
+        <label for="aktif" class="form-label">Durum</label>
+        <select id="aktif" name="aktif" class="form-select">
+            <option value="">Tümü</option>
+            <option value="true" selected="@(Model.Aktif == true)">Aktif</option>
+            <option value="false" selected="@(Model.Aktif == false)">Pasif</option>
+        </select>
+    </div>
+    <div class="col-sm-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-success">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+<div class="card">
+    <div class="card-body">
+        @if (Model.Hizmetler.Count == 0)
+        {
+            <p class="mb-0">Gösterilecek hizmet bulunamadı.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Hizmet adı</th><th scope="col">Süre (dakika)</th>
+                            <th scope="col">Ücret (TL)</th><th scope="col">Durum</th><th scope="col">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hizmet in Model.Hizmetler)
+                        {
+                            <tr>
+                                <th scope="row">@hizmet.Ad</th>
+                                <td>@hizmet.SureDakika</td>
+                                <td class="text-nowrap">@YonetimBicimleri.Ucret(hizmet.UcretKurus)</td>
+                                <td>@(hizmet.AktifMi ? "Aktif" : "Pasif")</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a asp-action="Details" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                        <a asp-action="Edit" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                        <a asp-action="Delete" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

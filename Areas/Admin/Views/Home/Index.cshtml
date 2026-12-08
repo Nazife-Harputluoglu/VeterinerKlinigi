@@ -1,0 +1,78 @@
+@model GenelBakisViewModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var istatistikler = new (string Baslik, int Sayi)[]
+    {
+        ("Toplam veteriner", Model.ToplamVeteriner),
+        ("Aktif veteriner", Model.AktifVeteriner),
+        ("Toplam hizmet", Model.ToplamHizmet),
+        ("Aktif hizmet", Model.AktifHizmet),
+        ("Toplam üye", Model.ToplamUye),
+        ("Toplam evcil hayvan", Model.ToplamEvcilHayvan),
+        ("Toplam randevu", Model.ToplamRandevu),
+        ("Bekleyen randevu", Model.BekleyenRandevu),
+        ("Onaylanan randevu", Model.OnaylananRandevu),
+        ("Tamamlanan randevu", Model.TamamlananRandevu)
+    };
+}
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<dl class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+    @foreach (var istatistik in istatistikler)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <dt class="fw-normal text-body-secondary">@istatistik.Baslik</dt>
+                    <dd class="h3 mb-0 mt-2">@istatistik.Sayi</dd>
+                </div>
+            </div>
+        </div>
+    }
+</dl>
+
+<section class="card" aria-labelledby="son-randevular">
+    <div class="card-body">
+        <h2 class="h5 mb-3" id="son-randevular">Son beş randevu</h2>
+        @if (Model.SonRandevular.Count == 0)
+        {
+            <p class="text-body-secondary mb-0">Henüz randevu kaydı bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0" aria-labelledby="son-randevular">
+                    <thead>
+                        <tr>
+                            <th scope="col">Hayvan adı</th>
+                            <th scope="col">Veteriner</th>
+                            <th scope="col">Hizmet</th>
+                            <th scope="col">Tarih ve saat</th>
+                            <th scope="col">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model.SonRandevular)
+                        {
+                            var durum = randevu.Durum switch
+                            {
+                                RandevuDurumu.Bekliyor => "Bekliyor",
+                                RandevuDurumu.Onaylandi => "Onaylandı",
+                                RandevuDurumu.Reddedildi => "Reddedildi",
+                                RandevuDurumu.Tamamlandi => "Tamamlandı",
+                                _ => "Bilinmiyor"
+                            };
+                            <tr>
+                                <td>@randevu.HayvanAdi</td>
+                                <td>@randevu.VeterinerAdi</td>
+                                <td>@randevu.HizmetAdi</td>
+                                <td class="text-nowrap">@randevu.BaslangicYerel.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@durum</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

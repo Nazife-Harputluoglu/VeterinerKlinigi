@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigi.Areas.Admin;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Hizmetler;
+using VeterinerKlinigi.Kimlik;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,11 +13,28 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddErrorDescriber<TurkceKimlikHatalari>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(KullaniciRolleri.Admin, policy => policy.RequireRole(KullaniciRolleri.Admin));
+    options.AddPolicy(KullaniciRolleri.Veteriner, policy => policy.RequireRole(KullaniciRolleri.Veteriner));
+    options.AddPolicy(KullaniciRolleri.Uye, policy => policy.RequireRole(KullaniciRolleri.Uye));
+});
+builder.Services.AddControllersWithViews(options =>
+    options.Conventions.Add(new AdminYetkilendirmeKurali()));
+builder.Services.AddScoped<IKlinikYonetimi, KlinikYonetimi>();
+builder.Services.AddScoped<IHizmetYonetimi, HizmetYonetimi>();
 
 var app = builder.Build();
+
+await KimlikBaslangici.HazirlaAsync(app.Services, app.Configuration);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -31,9 +51,16 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapAreaControllerRoute(
+    name: "admin",
+    areaName: "Admin",
+    pattern: "Admin/{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

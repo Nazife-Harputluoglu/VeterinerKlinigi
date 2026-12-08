@@ -1,0 +1,28 @@
+@model CalismaSaatiForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<form method="post" asp-antiforgery="true" class="card card-body col-xl-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Gun" class="form-label"></label>
+        <select asp-for="Gun" asp-items="@(YonetimBicimleri.Gunler.Select(gun => new SelectListItem(YonetimBicimleri.GunAdi(gun), ((int)gun).ToString())))" class="form-select">
+            <option value="">Gün seçin</option>
+        </select>
+        <span asp-validation-for="Gun" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Baslangic" class="form-label"></label>
+        <input asp-for="Baslangic" type="time" step="60" class="form-control" />
+        <span asp-validation-for="Baslangic" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Bitis" class="form-label"></label>
+        <input asp-for="Bitis" type="text" maxlength="5" placeholder="18:00" aria-describedby="bitis-yardim" class="form-control" />
+        <div id="bitis-yardim" class="form-text">Gün sonu için 24:00 girebilirsiniz.</div>
+        <span asp-validation-for="Bitis" class="text-danger"></span>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Kaydet</button>
+        <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

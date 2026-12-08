@@ -1,0 +1,18 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Detayı";
+}
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<div class="card card-body col-xl-7">
+    <dl>
+        <dt>Hizmet adı</dt><dd>@Model.Ad</dd>
+        <dt>Süre (dakika)</dt><dd>@Model.SureDakika</dd>
+        <dt>Ücret (TL)</dt><dd>@YonetimBicimleri.Ucret(Model.UcretKurus)</dd>
+        <dt>Durum</dt><dd>@(Model.AktifMi ? "Aktif" : "Pasif")</dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
