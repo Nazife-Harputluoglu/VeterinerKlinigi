@@ -1,0 +1,7 @@
+@model VeterinerEklemeForm
+
+    <div class="mb-3">
+        <label asp-for="Parola" class="form-label"></label>
+        <input asp-for="Parola" type="password" autocomplete="new-password" class="form-control" />
+        <span asp-validation-for="Parola" class="text-danger"></span>
+    </div>

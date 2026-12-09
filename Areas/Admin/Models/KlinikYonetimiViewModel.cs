@@ -13,13 +13,23 @@ public sealed class KlinikForm
     public string Ad { get; set; } = string.Empty;
 }
 
-public sealed class CalismaSaatiForm
+public sealed class CalismaSaatiForm : SaatAraligiForm
 {
     [Display(Name = "Gün")]
     [Required(ErrorMessage = "Bir gün seçin.")]
     [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Geçerli bir gün seçin.")]
     public DayOfWeek? Gun { get; set; }
 
+    public static CalismaSaatiForm Kayittan(KlinikCalismaSaati saat) => new()
+    {
+        Gun = saat.Gun,
+        Baslangic = YonetimBicimleri.Saat(saat.BaslangicDakika),
+        Bitis = YonetimBicimleri.Saat(saat.BitisDakika)
+    };
+}
+
+public class SaatAraligiForm
+{
     [Display(Name = "Başlangıç saati")]
     [Required(ErrorMessage = "Başlangıç saatini girin.")]
     [RegularExpression(@"(?:[01][0-9]|2[0-3]):[0-5][0-9]", ErrorMessage = "Başlangıç saatini SS:DD biçiminde girin.")]
@@ -29,13 +39,6 @@ public sealed class CalismaSaatiForm
     [Required(ErrorMessage = "Bitiş saatini girin.")]
     [RegularExpression(@"(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00)", ErrorMessage = "Bitiş saatini SS:DD biçiminde girin. Gün sonu için 24:00 kullanın.")]
     public string Bitis { get; set; } = string.Empty;
-
-    public static CalismaSaatiForm Kayittan(KlinikCalismaSaati saat) => new()
-    {
-        Gun = saat.Gun,
-        Baslangic = YonetimBicimleri.Saat(saat.BaslangicDakika),
-        Bitis = YonetimBicimleri.Saat(saat.BitisDakika)
-    };
 
     public bool DakikalariAl(out int baslangic, out int bitis)
     {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Areas.Admin;
 using VeterinerKlinigi.Data;
@@ -24,13 +25,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(KullaniciRolleri.Admin, policy => policy.RequireRole(KullaniciRolleri.Admin));
-    options.AddPolicy(KullaniciRolleri.Veteriner, policy => policy.RequireRole(KullaniciRolleri.Veteriner));
+    options.AddPolicy(KullaniciRolleri.Veteriner, policy =>
+        policy.RequireRole(KullaniciRolleri.Veteriner).AddRequirements(new AktifVeterinerGereksinimi()));
     options.AddPolicy(KullaniciRolleri.Uye, policy => policy.RequireRole(KullaniciRolleri.Uye));
 });
 builder.Services.AddControllersWithViews(options =>
     options.Conventions.Add(new AdminYetkilendirmeKurali()));
 builder.Services.AddScoped<IKlinikYonetimi, KlinikYonetimi>();
 builder.Services.AddScoped<IHizmetYonetimi, HizmetYonetimi>();
+builder.Services.AddScoped<IVeterinerYonetimi, VeterinerYonetimi>();
+builder.Services.AddScoped<IUzmanlikYonetimi, UzmanlikYonetimi>();
+builder.Services.AddScoped<IMusaitlikYonetimi, MusaitlikYonetimi>();
+builder.Services.AddScoped<IAuthorizationHandler, AktifVeterinerYetkisi>();
 
 var app = builder.Build();
 

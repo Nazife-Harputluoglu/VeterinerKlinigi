@@ -1,0 +1,19 @@
+@model Veteriner
+@{ ViewData["Title"] = "Veteriner Detayı"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+@{ var kayit = Model; }
+<div class="card card-body col-xl-7">
+    <dl>
+        <dt>Ad soyad</dt><dd>@kayit.AdSoyad</dd>
+        <dt>E-posta</dt><dd>@kayit.Kullanici.Email</dd>
+        <dt>Uzmanlık alanları</dt><dd>@(kayit.VeterinerUzmanliklari.Count == 0 ? "—" : string.Join(", ", kayit.VeterinerUzmanliklari.Select(bag => bag.Uzmanlik.Ad)))</dd>
+        <dt>Hizmetler</dt><dd>@(kayit.VeterinerHizmetleri.Count == 0 ? "—" : string.Join(", ", kayit.VeterinerHizmetleri.Select(bag => bag.Hizmet.Ad + (bag.Hizmet.AktifMi ? "" : " (Pasif)"))))</dd>
+        <dt>Durum</dt><dd>@(kayit.AktifMi ? "Aktif" : "Pasif")</dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Düzenle</a>
+        <a asp-controller="VeterinerMusaitlikleri" asp-action="Index" asp-route-veterinerId="@Model.Id" class="btn btn-outline-secondary">Müsaitlikler</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

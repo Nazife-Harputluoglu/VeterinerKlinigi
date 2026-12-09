@@ -1,0 +1,30 @@
+@model MusaitlikForm
+
+<form method="post" asp-antiforgery="true" class="card card-body col-xl-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label for="VeterinerId" class="form-label">Veteriner</label>
+        <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select" ><option value="">Veteriner seçin</option></select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="Tarih" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Baslangic" class="form-label"></label>
+        <input asp-for="Baslangic" type="time" step="60" class="form-control" />
+        <span asp-validation-for="Baslangic" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Bitis" class="form-label"></label>
+        <input asp-for="Bitis" type="text" maxlength="5" placeholder="18:00" aria-describedby="bitis-yardim" class="form-control" />
+        <span asp-validation-for="Bitis" class="text-danger"></span>
+    </div>
+    <p id="bitis-yardim" class="form-text">Gün sonu için 24:00 girebilirsiniz.</p>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

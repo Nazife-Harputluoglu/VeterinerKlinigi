@@ -1,12 +1,17 @@
 @{
     var pasifModuller = new[]
     {
-        "Veterinerler", "Uzmanlık Alanları",
-        "Veteriner Müsaitlikleri", "Randevular", "Evcil Hayvanlar", "Aşı Kayıtları", "Üyeler"
+        "Randevular", "Evcil Hayvanlar", "Aşı Kayıtları", "Üyeler"
     };
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var klinikAktif = controller is "Klinik" or "CalismaSaatleri";
     var hizmetAktif = controller == "Hizmetler";
+    var veterinerModulleri = new (string Controller, string Baslik)[]
+    {
+        ("Veterinerler", "Veterinerler"),
+        ("Uzmanliklar", "Uzmanlık Alanları"),
+        ("VeterinerMusaitlikleri", "Veteriner Müsaitlikleri")
+    };
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -51,6 +56,15 @@
                            aria-current="@(hizmetAktif ? "true" : null)"
                            asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
                     </li>
+                    @foreach (var modul in veterinerModulleri)
+                    {
+                        var aktif = controller == modul.Controller;
+                        <li class="nav-item">
+                            <a class="nav-link @(aktif ? "admin-aktif-baglanti" : "text-success-emphasis")"
+                               aria-current="@(aktif ? "true" : null)" asp-area="Admin"
+                               asp-controller="@modul.Controller" asp-action="Index">@modul.Baslik</a>
+                        </li>
+                    }
                     @foreach (var modul in pasifModuller)
                     {
                         <li class="nav-item">
