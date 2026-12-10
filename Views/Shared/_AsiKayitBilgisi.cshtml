@@ -1,0 +1,18 @@
+@model VeterinerKlinigi.ViewModels.AsiDetayViewModel
+@using VeterinerKlinigi.ViewModels
+@{ var durum = AsiDetayViewModel.DozDurumu(Model.Kayit.SonrakiDozTarihi, Model.Bugun); }
+
+<dl>
+    <dt>Evcil hayvan</dt><dd>@Model.Kayit.HayvanAdi</dd>
+    @if (Model.Kayit.SahipEposta is not null)
+    {
+        <dt>Hayvan sahibi</dt><dd>@Model.Kayit.SahipEposta</dd>
+    }
+    <dt>Aşı adı</dt><dd>@Model.Kayit.AsiAdi</dd>
+    <dt>Uygulama tarihi</dt><dd>@Model.Kayit.UygulamaTarihi.ToString("dd.MM.yyyy")</dd>
+    <dt>Sonraki doz tarihi</dt>
+    <dd>
+        @Model.Kayit.SonrakiDozTarihi.ToString("dd.MM.yyyy")
+        <span class="badge @durum.Sinif">@durum.Metin</span>
+    </dd>
+</dl>

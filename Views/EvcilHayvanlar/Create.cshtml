@@ -1,0 +1,9 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanForm
+@{ ViewData["Title"] = "Evcil Hayvan Ekle"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

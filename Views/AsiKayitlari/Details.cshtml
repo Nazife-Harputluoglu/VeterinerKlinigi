@@ -1,0 +1,10 @@
+@model VeterinerKlinigi.ViewModels.AsiDetayViewModel
+@{ ViewData["Title"] = "Aşı Kaydı Detayı"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<div class="card card-body col-lg-7">
+    <partial name="~/Views/Shared/_AsiKayitBilgisi.cshtml" model="Model" />
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.Kayit.EvcilHayvanId" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

@@ -1,0 +1,12 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanDetayViewModel
+@{ ViewData["Title"] = "Evcil Hayvan Kaydını Sil"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<form method="post" asp-antiforgery="true" class="card card-body col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <p><strong>@Model.Bilgi.Ad</strong> adlı evcil hayvanın kaydını silmek istiyor musunuz?</p>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

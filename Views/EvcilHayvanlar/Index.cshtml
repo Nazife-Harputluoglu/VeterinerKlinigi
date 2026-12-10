@@ -1,0 +1,67 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanListesiViewModel
+@{ ViewData["Title"] = "Evcil Hayvanlarım"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-success">Evcil Hayvan Ekle</a>
+</div>
+@if (TempData["EvcilHayvanBildirimi"] is string bildirim)
+{
+    <div class="alert alert-success" role="status">@bildirim</div>
+}
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-sm">
+        <label for="ad" class="form-label">Hayvan adı</label>
+        <input id="ad" name="ad" value="@Model.Ad" maxlength="100" class="form-control" />
+    </div>
+    <div class="col-sm">
+        <label for="tur" class="form-label">Tür</label>
+        <input id="tur" name="tur" value="@Model.Tur" maxlength="100" class="form-control" />
+    </div>
+    <div class="col-sm-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-success">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+@if (Model.Hayvanlar.Count == 0)
+{
+    <p>@(string.IsNullOrWhiteSpace(Model.Ad) && string.IsNullOrWhiteSpace(Model.Tur)
+        ? "Henüz evcil hayvan kaydınız bulunmuyor."
+        : "Filtrelere uyan evcil hayvan kaydı bulunamadı.")</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Hayvan adı</th>
+                    <th scope="col">Tür</th>
+                    <th scope="col">Irk</th>
+                    <th scope="col">Doğum tarihi</th>
+                    <th scope="col">Ağırlık (kg)</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hayvan in Model.Hayvanlar)
+                {
+                    <tr>
+                        <th scope="row">@hayvan.Bilgi.Ad</th>
+                        <td>@hayvan.Bilgi.Tur</td>
+                        <td>@hayvan.Bilgi.Irk</td>
+                        <td class="text-nowrap">@hayvan.Bilgi.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>@hayvan.Agirlik</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Details" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                <a asp-action="Edit" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

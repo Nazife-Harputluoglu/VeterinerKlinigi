@@ -1,0 +1,35 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanForm
+
+<form method="post" asp-antiforgery="true" class="card card-body col-lg-7">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" maxlength="100" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" maxlength="100" />
+        <span asp-validation-for="Tur" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" maxlength="100" />
+        <span asp-validation-for="Irk" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" max="@Model.EnGecDogumTarihi" class="form-control" />
+        <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Agirlik" class="form-label"></label>
+        <input asp-for="Agirlik" type="text" inputmode="decimal" maxlength="11"
+               placeholder="4,125" class="form-control" />
+        <span asp-validation-for="Agirlik" class="text-danger"></span>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

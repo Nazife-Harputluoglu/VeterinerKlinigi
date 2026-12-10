@@ -36,6 +36,8 @@ builder.Services.AddScoped<IHizmetYonetimi, HizmetYonetimi>();
 builder.Services.AddScoped<IVeterinerYonetimi, VeterinerYonetimi>();
 builder.Services.AddScoped<IUzmanlikYonetimi, UzmanlikYonetimi>();
 builder.Services.AddScoped<IMusaitlikYonetimi, MusaitlikYonetimi>();
+builder.Services.AddScoped<IEvcilHayvanYonetimi, EvcilHayvanYonetimi>();
+builder.Services.AddScoped<IAsiKaydiYonetimi, AsiKaydiYonetimi>();
 builder.Services.AddScoped<IAuthorizationHandler, AktifVeterinerYetkisi>();
 
 var app = builder.Build();

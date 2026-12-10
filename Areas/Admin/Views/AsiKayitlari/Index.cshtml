@@ -1,0 +1,9 @@
+@model VeterinerKlinigi.ViewModels.AsiListesiViewModel
+@{ ViewData["Title"] = "Aşı Kayıtları"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
+    <a asp-action="Create" class="btn btn-success">Aşı Kaydı Ekle</a>
+</div>
+<partial name="~/Views/Shared/_AsiFiltreleri.cshtml" model="Model" />
+<partial name="~/Views/Shared/_AsiKayitTablosu.cshtml" model="Model" />

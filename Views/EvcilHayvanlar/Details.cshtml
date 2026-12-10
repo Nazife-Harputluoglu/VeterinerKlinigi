@@ -1,0 +1,18 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanDetayViewModel
+@{ ViewData["Title"] = "Evcil Hayvan Detayı"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<div class="card card-body col-lg-7">
+    <dl>
+        <dt>Hayvan adı</dt><dd>@Model.Bilgi.Ad</dd>
+        <dt>Tür</dt><dd>@Model.Bilgi.Tur</dd>
+        <dt>Irk</dt><dd>@Model.Bilgi.Irk</dd>
+        <dt>Doğum tarihi</dt><dd>@Model.Bilgi.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+        <dt>Ağırlık (kg)</dt><dd>@Model.Agirlik</dd>
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Bilgi.Id" class="btn btn-success">Düzenle</a>
+        <a asp-controller="AsiKayitlari" asp-action="Index" asp-route-evcilHayvanId="@Model.Bilgi.Id" class="btn btn-outline-success">Aşı Geçmişi</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>

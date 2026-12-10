@@ -1,0 +1,33 @@
+@model VeterinerKlinigi.ViewModels.AsiListesiViewModel
+@{ var admin = string.Equals(ViewContext.RouteData.Values["area"] as string, "Admin", StringComparison.OrdinalIgnoreCase); }
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div asp-validation-summary="All" class="text-danger col-12" role="alert"></div>
+    <div class="col-sm-6 col-xl">
+        <label for="evcilHayvanId" class="form-label">Evcil hayvan</label>
+        <select id="evcilHayvanId" name="evcilHayvanId" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var hayvan in Model.Hayvanlar)
+            {
+                var etiket = admin ? $"{hayvan.Ad} — {hayvan.Sahip} (#{hayvan.Id})" : $"{hayvan.Ad} (#{hayvan.Id})";
+                <option value="@hayvan.Id" selected="@(Model.Filtre.EvcilHayvanId == hayvan.Id)">@etiket</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-6 col-xl">
+        <label for="asiAdi" class="form-label">Aşı adı</label>
+        <input id="asiAdi" name="asiAdi" value="@Model.Filtre.AsiAdi" maxlength="100" class="form-control" />
+    </div>
+    <div class="col-sm-6 col-xl">
+        <label for="ilkTarih" class="form-label">İlk uygulama tarihi</label>
+        <input id="ilkTarih" name="ilkTarih" value="@Model.Filtre.IlkTarih" type="date" class="form-control" />
+    </div>
+    <div class="col-sm-6 col-xl">
+        <label for="sonTarih" class="form-label">Son uygulama tarihi</label>
+        <input id="sonTarih" name="sonTarih" value="@Model.Filtre.SonTarih" type="date" class="form-control" />
+    </div>
+    <div class="col-sm-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-success">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>

@@ -1,0 +1,8 @@
+@model VeterinerKlinigi.ViewModels.AsiListesiViewModel
+@{ ViewData["Title"] = "Aşı Geçmişi"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
+</div>
+<partial name="~/Views/Shared/_AsiFiltreleri.cshtml" model="Model" />
+<partial name="~/Views/Shared/_AsiKayitTablosu.cshtml" model="Model" />

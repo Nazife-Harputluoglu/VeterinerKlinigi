@@ -1,0 +1,57 @@
+@model VeterinerKlinigi.ViewModels.AsiListesiViewModel
+@using VeterinerKlinigi.ViewModels
+@{ var admin = string.Equals(ViewContext.RouteData.Values["area"] as string, "Admin", StringComparison.OrdinalIgnoreCase); }
+
+@if (ViewData.ModelState.IsValid && Model.Kayitlar.Count == 0)
+{
+    <p>Seçilen ölçütlere uygun aşı kaydı bulunmuyor.</p>
+}
+else if (Model.Kayitlar.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Evcil hayvan</th>
+                    @if (admin)
+                    {
+                        <th scope="col">Hayvan sahibi</th>
+                    }
+                    <th scope="col">Aşı adı</th>
+                    <th scope="col">Uygulama tarihi</th>
+                    <th scope="col">Sonraki doz tarihi</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model.Kayitlar)
+                {
+                    var durum = AsiDetayViewModel.DozDurumu(kayit.SonrakiDozTarihi, Model.Bugun);
+                    <tr>
+                        <th scope="row">@kayit.HayvanAdi</th>
+                        @if (admin)
+                        {
+                            <td>@kayit.SahipEposta</td>
+                        }
+                        <td>@kayit.AsiAdi</td>
+                        <td class="text-nowrap">@kayit.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <span class="text-nowrap">@kayit.SonrakiDozTarihi.ToString("dd.MM.yyyy")</span>
+                            <span class="badge @durum.Sinif">@durum.Metin</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                @if (admin)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
