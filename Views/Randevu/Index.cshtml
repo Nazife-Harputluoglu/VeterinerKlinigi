@@ -1,0 +1,132 @@
+@model RandevuListesiViewModel
+@{
+    var admin = Model.Rol == KullaniciRolleri.Admin;
+    var veteriner = Model.Rol == KullaniciRolleri.Veteriner;
+    ViewData["Title"] = admin ? "Randevular" : "Randevularım";
+}
+<partial name="~/Views/Randevu/_Bildirim.cshtml" />
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">@ViewData["Title"]</h1>
+    @if (!veteriner)
+    {
+        <a asp-action="Create" class="btn btn-success">Randevu Oluştur</a>
+    }
+</div>
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger col-12" role="alert"></div>
+    @if (Model.Rol == KullaniciRolleri.Uye)
+    {
+        <div class="col-sm">
+            <label for="evcilHayvanId" class="form-label">Evcil hayvan</label>
+            <select id="evcilHayvanId" name="evcilHayvanId" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var hayvan in Model.Secenekler.Hayvanlar)
+                {
+                    <option value="@hayvan.Id" selected="@(hayvan.Id == Model.Filtre.EvcilHayvanId)">@hayvan.Ad (#@hayvan.Id)</option>
+                }
+            </select>
+        </div>
+    }
+    @if (admin)
+    {
+        <div class="col-sm">
+            <label for="veterinerId" class="form-label">Veteriner</label>
+            <select id="veterinerId" name="veterinerId" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var kisi in Model.Secenekler.Veterinerler)
+                {
+                    <option value="@kisi.Id" selected="@(kisi.Id == Model.Filtre.VeterinerId)">@kisi.Ad</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm">
+            <label for="hizmetId" class="form-label">Hizmet</label>
+            <select id="hizmetId" name="hizmetId" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var hizmet in Model.Secenekler.Hizmetler)
+                {
+                    <option value="@hizmet.Id" selected="@(hizmet.Id == Model.Filtre.HizmetId)">@hizmet.Ad</option>
+                }
+            </select>
+        </div>
+    }
+    <div class="col-sm">
+        <label for="durum" class="form-label">Durum</label>
+        <select id="durum" name="durum" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var durum in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@((int)durum)" selected="@(Model.Filtre.Durum == durum)">@RandevuGorunumu.Durum(durum).Metin</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm">
+        <label for="ilkTarih" class="form-label">İlk tarih</label>
+        <input id="ilkTarih" name="ilkTarih" type="date" value="@Model.Filtre.IlkTarih" class="form-control" />
+    </div>
+    <div class="col-sm">
+        <label for="sonTarih" class="form-label">Son tarih</label>
+        <input id="sonTarih" name="sonTarih" type="date" value="@Model.Filtre.SonTarih" class="form-control" />
+    </div>
+    <div class="col-sm-auto d-flex gap-2">
+        <button type="submit" class="btn btn-outline-success">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+@if (Model.Kayitlar.Count == 0 && ViewData.ModelState.IsValid)
+{
+    <p>Gösterilecek randevu bulunamadı.</p>
+}
+else if (Model.Kayitlar.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    @if (admin)
+                    {
+                        <th scope="col">Hayvan sahibi</th>
+                    }
+                    <th scope="col">Evcil hayvan</th>
+                    @if (!veteriner)
+                    {
+                        <th scope="col">Veteriner</th>
+                    }
+                    <th scope="col">Hizmet</th><th scope="col">Başlangıç</th><th scope="col">Bitiş</th>
+                    @if (!veteriner)
+                    {
+                        <th scope="col">Süre</th><th scope="col">Ücret</th>
+                    }
+                    <th scope="col">Durum</th><th scope="col">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kayit in Model.Kayitlar)
+                {
+                    var durum = RandevuGorunumu.Durum(kayit.Durum);
+                    <tr>
+                        @if (admin)
+                        {
+                            <td>@kayit.Sahip</td>
+                        }
+                        <th scope="row">@kayit.HayvanAdi</th>
+                        @if (!veteriner)
+                        {
+                            <td>@kayit.VeterinerAdi</td>
+                        }
+                        <td>@kayit.HizmetAdi</td>
+                        <td class="text-nowrap">@RandevuGorunumu.YerelZaman(kayit.BaslangicUtc)</td>
+                        <td class="text-nowrap">@RandevuGorunumu.YerelZaman(kayit.BitisUtc)</td>
+                        @if (!veteriner)
+                        {
+                            <td>@kayit.SureDakika dk</td>
+                            <td class="text-nowrap">@RandevuGorunumu.Ucret(kayit.UcretKurus)</td>
+                        }
+                        <td><span class="badge @durum.Renk">@durum.Metin</span></td>
+                        <td><a asp-action="Details" asp-route-id="@kayit.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

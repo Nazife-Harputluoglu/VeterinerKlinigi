@@ -13,6 +13,7 @@
     <div class="d-flex flex-wrap gap-2">
         <a asp-action="Edit" asp-route-id="@Model.Bilgi.Id" class="btn btn-success">Düzenle</a>
         <a asp-controller="AsiKayitlari" asp-action="Index" asp-route-evcilHayvanId="@Model.Bilgi.Id" class="btn btn-outline-success">Aşı Geçmişi</a>
+        <a asp-controller="Randevularim" asp-action="Create" asp-route-evcilHayvanId="@Model.Bilgi.Id" class="btn btn-outline-success">Randevu Oluştur</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
     </div>
 </div>

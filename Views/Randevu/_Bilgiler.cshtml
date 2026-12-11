@@ -1,0 +1,27 @@
+@model RandevuDetayViewModel
+@{
+    var kayit = Model.Kayit;
+    var durum = RandevuGorunumu.Durum(kayit.Durum);
+}
+<dl class="row mb-0">
+    <dt class="col-sm-4">Evcil hayvan</dt><dd class="col-sm-8">@kayit.HayvanAdi (@kayit.Tur, @kayit.Irk)</dd>
+    @if (kayit.Sahip is not null)
+    {
+        <dt class="col-sm-4">Hayvan sahibi</dt><dd class="col-sm-8">@kayit.Sahip</dd>
+    }
+    <dt class="col-sm-4">Veteriner</dt><dd class="col-sm-8">@kayit.VeterinerAdi</dd>
+    <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@kayit.HizmetAdi</dd>
+    <dt class="col-sm-4">Başlangıç</dt><dd class="col-sm-8">@RandevuGorunumu.YerelZaman(kayit.BaslangicUtc)</dd>
+    <dt class="col-sm-4">Bitiş</dt><dd class="col-sm-8">@RandevuGorunumu.YerelZaman(kayit.BitisUtc)</dd>
+    <dt class="col-sm-4">Süre</dt><dd class="col-sm-8">@kayit.SureDakika dakika</dd>
+    @if (Model.Rol != KullaniciRolleri.Veteriner)
+    {
+        <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@RandevuGorunumu.Ucret(kayit.UcretKurus)</dd>
+    }
+    <dt class="col-sm-4">Durum</dt><dd class="col-sm-8"><span class="badge @durum.Renk">@durum.Metin</span></dd>
+    @if (kayit.Durum == RandevuDurumu.Tamamlandi)
+    {
+        <dt class="col-sm-4">Muayene notu</dt>
+        <dd class="col-sm-8 text-break" style="white-space: pre-wrap">@((kayit.MuayeneNotu ?? "Muayene notu girilmemiş."))</dd>
+    }
+</dl>

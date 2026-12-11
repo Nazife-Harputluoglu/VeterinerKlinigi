@@ -1,0 +1,13 @@
+@model RandevuDetayViewModel
+@{ ViewData["Title"] = "Randevuyu Sil"; }
+
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+<form method="post" asp-antiforgery="true" class="card card-body col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <p>Bu bekleyen randevuyu silmek istiyor musunuz?</p>
+    <partial name="~/Views/Randevu/_Bilgiler.cshtml" model="Model" />
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Details" asp-route-id="@Model.Kayit.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>

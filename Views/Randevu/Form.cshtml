@@ -1,0 +1,74 @@
+@model RandevuForm
+@{
+    ViewData["Title"] = ViewBag.Baslik;
+    var secenekler = (RandevuSecenekleri)ViewBag.Secenekler;
+    var bugun = RandevuGorunumu.TarihDegeri(EvcilHayvanYonetimi.Bugun);
+}
+<h1 class="h2 mb-4">@ViewData["Title"]</h1>
+@if (secenekler.Hayvanlar.Count == 0 || secenekler.Hizmetler.Count == 0)
+{
+    <p>Randevu oluşturmak için kayıtlı bir evcil hayvan ve aktif bir hizmet gerekir.</p>
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+}
+else
+{
+    <form id="randevu-formu" method="post" asp-antiforgery="true" class="card card-body col-lg-8"
+          data-veteriner-url="@Url.Action("UygunVeterinerler")" data-saat-url="@Url.Action("UygunSaatler")"
+          data-kayit="@ViewBag.RandevuId" data-veteriner="@Model.VeterinerId" data-saat="@Model.BaslangicDakika">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" class="form-select" required>
+                    <option value="">Evcil hayvan seçin</option>
+                    @foreach (var hayvan in secenekler.Hayvanlar)
+                    {
+                        <option value="@hayvan.Id">@hayvan.Ad (#@hayvan.Id)</option>
+                    }
+                </select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" class="form-select" required>
+                    <option value="">Hizmet seçin</option>
+                    @foreach (var hizmet in secenekler.Hizmetler)
+                    {
+                        <option value="@hizmet.Id" data-sure="@hizmet.SureDakika" data-ucret="@RandevuGorunumu.Ucret(hizmet.UcretKurus)">@hizmet.Ad</option>
+                    }
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="VeterinerId" class="form-label"></label>
+                <select asp-for="VeterinerId" class="form-select" required><option value="">Önce hizmet seçin</option></select>
+                <span asp-validation-for="VeterinerId" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" type="date" min="@bugun" class="form-control" required />
+                <span asp-validation-for="Tarih" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="BaslangicDakika" class="form-label"></label>
+                <select asp-for="BaslangicDakika" class="form-select" required><option value="">Uygun saat seçin</option></select>
+                <span asp-validation-for="BaslangicDakika" class="text-danger"></span>
+            </div>
+        </div>
+        <p id="randevu-uygunluk" class="form-text mb-2" role="status"></p>
+        <div id="randevu-ozeti" class="border rounded p-3 mb-3" aria-live="polite" hidden>
+            <p class="fw-semibold mb-1">Randevu özeti</p>
+            <p id="randevu-secim" class="mb-1"></p>
+            <p id="randevu-tarife" class="mb-0"></p>
+        </div>
+        <noscript><p>Uygun veterinerleri ve saatleri görmek için JavaScript’i etkinleştirin.</p></noscript>
+        <div class="d-flex gap-2">
+            <button id="randevu-kaydet" type="submit" class="btn btn-success" disabled>Randevuyu Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </div>
+    </form>
+}
+@section Scripts {
+    <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

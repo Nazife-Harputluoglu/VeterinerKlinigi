@@ -1,0 +1,6 @@
+@{
+    if (string.Equals(ViewContext.RouteData.Values["area"] as string, "Admin", StringComparison.OrdinalIgnoreCase))
+    {
+        Layout = "/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    }
+}

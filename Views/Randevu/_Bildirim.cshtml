@@ -1,0 +1,5 @@
+@if (!string.Equals(ViewContext.RouteData.Values["area"] as string, "Admin", StringComparison.OrdinalIgnoreCase)
+    && TempData["Bildirim"] is string bildirim)
+{
+    <div class="alert alert-success" role="status">@bildirim</div>
+}
