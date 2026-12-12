@@ -38,9 +38,12 @@ public sealed record AsiListesiViewModel(
 
 public sealed record AsiDetayViewModel(AsiKaydiBilgisi Kayit, DateOnly Bugun)
 {
-    public static (string Metin, string Sinif) DozDurumu(DateOnly dozTarihi, DateOnly bugun) =>
-        dozTarihi < bugun ? ("Tarihi geçmiş", "text-bg-danger") :
-        dozTarihi == bugun ? ("Bugün", "text-bg-warning") : ("Yaklaşan", "text-bg-success");
+    public static (string Metin, string Sinif) DozDurumu(DateOnly dozTarihi, DateOnly bugun)
+    {
+        var durum = AsiDozDurumu.Hesapla(dozTarihi, bugun);
+        return (durum.Metin, durum.GunFarki < 0 ? "text-bg-danger" :
+            durum.GunFarki == 0 ? "text-bg-warning" : "text-bg-success");
+    }
 }
 
 public sealed class AsiKaydiForm

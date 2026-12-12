@@ -92,8 +92,9 @@ public abstract class RandevuDuzenlemeEkrani(IRandevuYonetimi yonetim) : Randevu
             }
             else
             {
-                var sonuc = await Yonetim.KaydetAsync(User, id, new(form.EvcilHayvanId!.Value,
+                var kaydetme = await Yonetim.KaydetAsync(User, id, new(form.EvcilHayvanId!.Value,
                     form.HizmetId!.Value, form.VeterinerId!.Value, tarih.Value, form.BaslangicDakika!.Value), iptal);
+                var sonuc = kaydetme.Islem;
                 if (sonuc.KayitBulunamadi) return NotFound();
                 if (sonuc.Hata is null)
                 {

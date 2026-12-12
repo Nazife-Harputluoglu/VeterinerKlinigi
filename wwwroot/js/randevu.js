@@ -10,8 +10,11 @@ $(function () {
     const mesaj = $("#randevu-uygunluk");
     const kaydet = $("#randevu-kaydet");
     const varsayilanSaat = form.attr("data-saat");
+    const apiKullan = form.attr("data-api") === "true";
     let veterinerIstegi;
     let saatIstegi;
+    let veterinerSorguNo = 0;
+    let saatSorguNo = 0;
     let tarife;
 
     function sifirla(secim, metin) {
@@ -30,7 +33,19 @@ $(function () {
         kaydet.prop("disabled", !tamam);
     }
 
+    function hatayiGoster(istek, durum, varsayilan) {
+        if (durum === "abort") return;
+        const metinler = {
+            401: "Oturumunuz sona erdi. Yeniden giriş yapın.",
+            403: "Bu sorguyu yapma yetkiniz yok.",
+            404: "Seçilen kayıt bulunamadı veya erişilemiyor."
+        };
+        mesaj.text(metinler[istek.status] ||
+            (istek.status === 400 ? istek.responseJSON?.detail : null) || varsayilan);
+    }
+
     function saatleriGetir(secili) {
+        const sorguNo = ++saatSorguNo;
         if (saatIstegi) saatIstegi.abort();
         sifirla(saat, "Uygun saat seçin");
         tarife = null;
@@ -39,21 +54,31 @@ $(function () {
         if (!hayvan.val() || !hizmet.val() || !veteriner.val() || !tarih.val()) return;
 
         mesaj.text("Uygun saatler yükleniyor…");
-        saatIstegi = $.getJSON(form.attr("data-saat-url"), {
-            evcilHayvanId: hayvan.val(), hizmetId: hizmet.val(), veterinerId: veteriner.val(),
-            tarih: tarih.val(), randevuId: form.attr("data-kayit") || ""
-        }).done(function (sonuc) {
-            tarife = sonuc.sureDakika > 0 ? sonuc : null;
-            sonuc.saatler.forEach(aralik => saat.append(new Option(aralik.saat, aralik.dakika)));
+        const sorgu = { hizmetId: hizmet.val(), veterinerId: veteriner.val(), tarih: tarih.val() };
+        if (apiKullan) {
+            sorgu.hayvanId = hayvan.val();
+        } else {
+            sorgu.evcilHayvanId = hayvan.val();
+            sorgu.randevuId = form.attr("data-kayit") || "";
+        }
+        saatIstegi = $.getJSON(form.attr("data-saat-url"), sorgu).done(function (sonuc) {
+            if (sorguNo !== saatSorguNo) return;
+            const araliklar = apiKullan ? sonuc : sonuc.saatler;
+            tarife = !apiKullan && sonuc.sureDakika > 0 ? sonuc : null;
+            araliklar.forEach(aralik => saat.append(new Option(aralik.saat, aralik.dakika)));
             if (secili != null) saat.val(secili);
-            mesaj.text(sonuc.mesaj || "");
+            mesaj.text(apiKullan
+                ? (araliklar.length ? "" : "Bu tarih için uygun saat bulunamadı. Başka bir tarih veya veteriner seçin.")
+                : sonuc.mesaj || "");
             ozetiGuncelle();
-        }).fail(function (_, durum) {
-            if (durum !== "abort") mesaj.text("Uygun saatler alınamadı. Lütfen tekrar deneyin.");
+        }).fail(function (istek, durum) {
+            if (sorguNo !== saatSorguNo) return;
+            hatayiGoster(istek, durum, "Uygun saatler alınamadı. Lütfen tekrar deneyin.");
         });
     }
 
     function veterinerleriGetir(seciliVeteriner, seciliSaat) {
+        const sorguNo = ++veterinerSorguNo;
         if (veterinerIstegi) veterinerIstegi.abort();
         sifirla(veteriner, hizmet.val() ? "Veteriner seçin" : "Önce hizmet seçin");
         saatleriGetir();
@@ -61,12 +86,14 @@ $(function () {
 
         veterinerIstegi = $.getJSON(form.attr("data-veteriner-url"), { hizmetId: hizmet.val() })
             .done(function (kayitlar) {
+                if (sorguNo !== veterinerSorguNo) return;
                 kayitlar.forEach(kayit => veteriner.append(new Option(kayit.ad, kayit.id)));
                 if (seciliVeteriner != null) veteriner.val(seciliVeteriner);
                 saatleriGetir(seciliSaat);
                 if (!kayitlar.length) mesaj.text("Bu hizmeti verebilen aktif veteriner bulunamadı.");
-            }).fail(function (_, durum) {
-                if (durum !== "abort") mesaj.text("Veterinerler alınamadı. Lütfen tekrar deneyin.");
+            }).fail(function (istek, durum) {
+                if (sorguNo !== veterinerSorguNo) return;
+                hatayiGoster(istek, durum, "Veterinerler alınamadı. Lütfen tekrar deneyin.");
             });
     }
 

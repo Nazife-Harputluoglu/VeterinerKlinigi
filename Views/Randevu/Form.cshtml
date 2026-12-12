@@ -1,8 +1,12 @@
 @model RandevuForm
+@using VeterinerKlinigi.Api
 @{
     ViewData["Title"] = ViewBag.Baslik;
     var secenekler = (RandevuSecenekleri)ViewBag.Secenekler;
     var bugun = RandevuGorunumu.TarihDegeri(EvcilHayvanYonetimi.Bugun);
+    var apiKullan = ViewBag.RandevuId is null && (ViewContext.RouteData.Values["controller"] as string) == "Randevularim";
+    var veterinerUrl = apiKullan ? Url.RouteUrl(RandevuApiController.UygunVeterinerRotasi) : Url.Action("UygunVeterinerler");
+    var saatUrl = apiKullan ? Url.RouteUrl(RandevuApiController.UygunSaatRotasi) : Url.Action("UygunSaatler");
 }
 <h1 class="h2 mb-4">@ViewData["Title"]</h1>
 @if (secenekler.Hayvanlar.Count == 0 || secenekler.Hizmetler.Count == 0)
@@ -13,7 +17,7 @@
 else
 {
     <form id="randevu-formu" method="post" asp-antiforgery="true" class="card card-body col-lg-8"
-          data-veteriner-url="@Url.Action("UygunVeterinerler")" data-saat-url="@Url.Action("UygunSaatler")"
+          data-api="@(apiKullan ? "true" : "false")" data-veteriner-url="@veterinerUrl" data-saat-url="@saatUrl"
           data-kayit="@ViewBag.RandevuId" data-veteriner="@Model.VeterinerId" data-saat="@Model.BaslangicDakika">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="row g-3">

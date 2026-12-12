@@ -137,8 +137,12 @@ internal sealed partial class RandevuYonetimi(
     private static bool Duzenlenebilir(Randevu kayit, DateTime simdi) =>
         kayit.Durum == RandevuDurumu.Bekliyor && kayit.BaslangicUtc > simdi;
 
-    public Task<IslemSonucu> KaydetAsync(ClaimsPrincipal kullanici, int? id, RandevuGirdisi girdi, CancellationToken iptal) =>
-        KlinikYazmaIslemi.YurutAsync(veritabani, gunluk, async () =>
+    public async Task<RandevuKaydetmeSonucu> KaydetAsync(
+        ClaimsPrincipal kullanici, int? id, RandevuGirdisi girdi, CancellationToken iptal)
+    {
+        Randevu? kaydedilen = null;
+        RandevuKayitOzeti? ozet = null;
+        var sonuc = await KlinikYazmaIslemi.YurutAsync(veritabani, gunluk, async () =>
         {
             var yetki = YetkiyiAl(kullanici);
             if (yetki?.RezervasyonYapabilir != true) return new(KayitBulunamadi: true);
@@ -155,12 +159,13 @@ internal sealed partial class RandevuYonetimi(
             if (girdi.BaslangicDakika is < 0 or >= 1440 || girdi.BaslangicDakika % SaatAdimi != 0)
                 return new("Listeden geçerli bir randevu saati seçin.");
 
-            var uygunluk = await UygunluguGetirAsync(yetki, kayit, girdi, simdi, iptal);
-            if (uygunluk.Hata is not null) return new(uygunluk.Hata);
+            var uygunluk = await UygunluguGetirAsync(yetki, kayit, girdi.EvcilHayvanId,
+                girdi.HizmetId, girdi.VeterinerId, girdi.Tarih, simdi, iptal);
+            if (uygunluk.Hata is not null) return uygunluk.Hata;
             var baslangic = RandevuZamani.UtcyeCevir(girdi.Tarih, girdi.BaslangicDakika);
             var bitis = baslangic.AddMinutes(uygunluk.Sure);
             var hata = uygunluk.Denetle(baslangic, bitis, simdi);
-            if (hata is not null) return new(hata);
+            if (hata is not null) return hata;
 
             if (kayit is null)
             {
@@ -174,8 +179,14 @@ internal sealed partial class RandevuYonetimi(
             kayit.BitisUtc = bitis;
             kayit.SureDakika = uygunluk.Sure;
             kayit.UcretKurus = uygunluk.Ucret;
+            kaydedilen = kayit;
+            ozet = new(0, uygunluk.Adlar.Hayvan!, uygunluk.Adlar.Veteriner, uygunluk.Adlar.Hizmet,
+                baslangic, bitis, kayit.SureDakika, kayit.UcretKurus, kayit.Durum);
             return new();
         }, iptal);
+        return new(sonuc, sonuc.Hata is null && !sonuc.KayitBulunamadi && ozet is not null
+            ? ozet with { Id = kaydedilen!.Id } : null);
+    }
 
     public Task<IslemSonucu> SilAsync(ClaimsPrincipal kullanici, int id, CancellationToken iptal) =>
         KlinikYazmaIslemi.YurutAsync(veritabani, gunluk, async () =>
@@ -204,11 +215,10 @@ internal sealed partial class RandevuYonetimi(
                 case (RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi):
                     if (kayit.BaslangicUtc <= simdi) return new("Geçmiş randevular onaylanamaz.");
                     var yerel = RandevuZamani.YereleCevir(kayit.BaslangicUtc);
-                    var dakika = yerel.Hour * 60 + yerel.Minute;
-                    var girdi = new RandevuGirdisi(kayit.EvcilHayvanId, kayit.HizmetId, kayit.VeterinerId, DateOnly.FromDateTime(yerel), dakika);
-                    var uygunluk = await UygunluguGetirAsync(yetki, kayit, girdi, simdi, iptal);
+                    var uygunluk = await UygunluguGetirAsync(yetki, kayit, kayit.EvcilHayvanId,
+                        kayit.HizmetId, kayit.VeterinerId, DateOnly.FromDateTime(yerel), simdi, iptal);
                     var hata = uygunluk.Hata ?? uygunluk.Denetle(kayit.BaslangicUtc, kayit.BitisUtc, simdi);
-                    if (hata is not null) return new(hata);
+                    if (hata is not null) return hata;
                     break;
                 case (RandevuDurumu.Bekliyor, RandevuDurumu.Reddedildi):
                     break;

@@ -26,7 +26,12 @@ internal static class KlinikYazmaIslemi
         catch (Exception hata) when (hata is DbUpdateException or SqliteException)
         {
             gunluk.LogError(hata, "Klinik yönetiminde veritabanı işlemi tamamlanamadı.");
-            return new("İşlem kaydedilemedi. Lütfen tekrar deneyin.");
+            var sqliteHatasi = hata as SqliteException ?? hata.InnerException as SqliteException;
+            var cakisma = sqliteHatasi?.SqliteErrorCode is 5 or 6; // SQLITE_BUSY veya SQLITE_LOCKED
+            return new("İşlem kaydedilemedi. Lütfen tekrar deneyin.")
+            {
+                HataTuru = cakisma ? IslemHataTuru.Cakisma : IslemHataTuru.Veritabani
+            };
         }
     }
 }
