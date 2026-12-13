@@ -1,51 +1,19 @@
-.admin-sayfasi {
-    background: #f3f5f2;
-    color: #20342b;
+﻿.admin-sayfasi { background:var(--krem); }
+.admin-ust-cubuk { background:var(--kahve); color:var(--beyaz); }
+.admin-marka { color:var(--acik-sari); font:700 clamp(1.1rem,2vw,1.4rem) var(--baslik-font); text-decoration:none; }
+.admin-marka:hover { color:var(--beyaz); }
+.admin-kullanici { overflow-wrap:anywhere; }
+.admin-yerlesim { flex:1; }
+.admin-yan-menu { background:#f5e8c8; border-inline-end:1px solid var(--sinir); }
+.admin-yan-menu .nav-link { color:var(--kahve)!important; border-radius:.5rem; font-weight:600; }
+.admin-yan-menu .nav-link:hover { background:#f6dc9e; }
+.admin-yan-menu .admin-aktif-baglanti { background:var(--hardal); }
+.admin-yan-menu .admin-pasif-modul { color:var(--soluk)!important; font-weight:400; }
+.admin-icerik { min-width:0; }
+.admin-icerik dl .card { border-top:3px solid var(--hardal); }
+@media (min-width:992px) {
+    .admin-yerlesim { display:grid; grid-template-columns:15rem minmax(0,1fr); }
 }
-
-.admin-ust-cubuk {
-    background: #193d32;
-    color: #fff;
-}
-
-.admin-marka {
-    color: inherit;
-    font-size: 1.125rem;
-    font-weight: 600;
-}
-
-.admin-kullanici {
-    overflow-wrap: anywhere;
-}
-
-.admin-yan-menu {
-    background: #e7eee8;
-}
-
-.admin-yan-menu .admin-aktif-baglanti {
-    background: #245344;
-    border-radius: .375rem;
-    color: #fff;
-}
-
-.admin-yan-menu .admin-pasif-modul {
-    color: #4d5f55;
-}
-
-.admin-icerik {
-    min-width: 0;
-}
-
-@media (min-width: 768px) {
-    .admin-yerlesim {
-        display: grid;
-        grid-template-columns: 14rem minmax(0, 1fr);
-        min-height: calc(100vh - 4rem);
-    }
-}
-
-@media (max-width: 767.98px) {
-    .admin-yan-menu .nav {
-        flex-direction: row !important;
-    }
+@media (max-width:991.98px) {
+    .admin-yan-menu .nav { flex-direction:row!important; flex-wrap:wrap; }
 }

@@ -1,7 +1,7 @@
-@page
-@{
-    ViewData["Title"] = "Erişim Engellendi";
-}
-
-<h1>@ViewData["Title"]</h1>
-<p>Bu sayfaya erişim yetkiniz yok.</p>
+﻿@page
+@{ ViewData["Title"] = "Erişim Engellendi"; }
+<section class="card card-body col-lg-7">
+    <h1>Erişim engellendi</h1>
+    <p>Bu sayfaya erişim yetkiniz yok.</p>
+    <div><a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-dark">Ana Sayfaya Dön</a></div>
+</section>

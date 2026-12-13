@@ -1,11 +1,13 @@
-@page
+﻿@page
 @model VeterinerKlinigi.Areas.Identity.Pages.Account.RegisterModel
 @{
     ViewData["Title"] = "Kayıt Ol";
 }
 
-<h1>@ViewData["Title"]</h1>
-<form method="post" asp-route-returnUrl="@Model.DonusAdresi" class="col-md-6 col-lg-4">
+<div class="kimlik-yerlesim">
+<div class="kimlik-form">
+<h1 class="mb-4">@ViewData["Title"]</h1>
+<form method="post" asp-route-returnUrl="@Model.DonusAdresi" class="kimlik-girdileri">
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
     <div class="mb-3">
         <label asp-for="Girdi.Eposta" class="form-label"></label>
@@ -25,6 +27,13 @@
     <button type="submit" class="btn btn-primary">Kayıt Ol</button>
     <a asp-page="./Login" asp-route-returnUrl="@Model.DonusAdresi" class="ms-2">Giriş Yap</a>
 </form>
+</div>
+<div class="kimlik-gorsel kimlik-kayit pati-zemin">
+    <p>Patili dostunuzla tanışmaya hazırız!</p>
+    <span class="kimlik-parilti" aria-hidden="true">✧</span>
+    <img src="~/images/klinik/tekir-kayit.webp" alt="" />
+</div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

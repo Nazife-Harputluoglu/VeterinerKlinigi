@@ -16,7 +16,7 @@
 }
 else
 {
-    <form id="randevu-formu" method="post" asp-antiforgery="true" class="card card-body col-lg-8"
+    <form id="randevu-formu" method="post" asp-antiforgery="true" class="card card-body col-lg-8 randevu-kabuk"
           data-api="@(apiKullan ? "true" : "false")" data-veteriner-url="@veterinerUrl" data-saat-url="@saatUrl"
           data-kayit="@ViewBag.RandevuId" data-veteriner="@Model.VeterinerId" data-saat="@Model.BaslangicDakika">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
@@ -59,6 +59,7 @@ else
                 <span asp-validation-for="BaslangicDakika" class="text-danger"></span>
             </div>
         </div>
+        <div id="randevu-saatleri" class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="Uygun saatler" hidden></div>
         <p id="randevu-uygunluk" class="form-text mb-2" role="status"></p>
         <div id="randevu-ozeti" class="border rounded p-3 mb-3" aria-live="polite" hidden>
             <p class="fw-semibold mb-1">Randevu özeti</p>

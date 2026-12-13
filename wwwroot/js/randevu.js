@@ -7,6 +7,7 @@ $(function () {
     const veteriner = $("#VeterinerId");
     const tarih = $("#Tarih");
     const saat = $("#BaslangicDakika");
+    const saatler = $("#randevu-saatleri");
     const mesaj = $("#randevu-uygunluk");
     const kaydet = $("#randevu-kaydet");
     const varsayilanSaat = form.attr("data-saat");
@@ -16,6 +17,7 @@ $(function () {
     let veterinerSorguNo = 0;
     let saatSorguNo = 0;
     let tarife;
+    let gonderiliyor = false;
 
     function sifirla(secim, metin) {
         secim.empty().append(new Option(metin, ""));
@@ -30,7 +32,10 @@ $(function () {
         $("#randevu-tarife").text(sure ? sure + " dakika · " + ucret : "");
         $("#randevu-secim").text(tamam ? [hayvan, hizmet, veteriner].map(x => x.find(":selected").text())
             .concat(tarih.val().split("-").reverse().join("."), saat.find(":selected").text()).join(" · ") : "");
-        kaydet.prop("disabled", !tamam);
+        saatler.children().each(function () {
+            $(this).attr("aria-pressed", String(this.value === saat.val()));
+        });
+        kaydet.prop("disabled", !tamam || gonderiliyor);
     }
 
     function hatayiGoster(istek, durum, varsayilan) {
@@ -48,6 +53,7 @@ $(function () {
         const sorguNo = ++saatSorguNo;
         if (saatIstegi) saatIstegi.abort();
         sifirla(saat, "Uygun saat seçin");
+        saatler.empty().prop("hidden", true);
         tarife = null;
         mesaj.text("");
         ozetiGuncelle();
@@ -65,7 +71,16 @@ $(function () {
             if (sorguNo !== saatSorguNo) return;
             const araliklar = apiKullan ? sonuc : sonuc.saatler;
             tarife = !apiKullan && sonuc.sureDakika > 0 ? sonuc : null;
-            araliklar.forEach(aralik => saat.append(new Option(aralik.saat, aralik.dakika)));
+            araliklar.forEach(aralik => {
+                saat.append(new Option(aralik.saat, aralik.dakika));
+                $("<button>", {
+                    type: "button",
+                    class: "btn btn-outline-primary randevu-saat",
+                    value: aralik.dakika,
+                    text: aralik.saat
+                }).appendTo(saatler);
+            });
+            saatler.prop("hidden", !araliklar.length);
             if (secili != null) saat.val(secili);
             mesaj.text(apiKullan
                 ? (araliklar.length ? "" : "Bu tarih için uygun saat bulunamadı. Başka bir tarih veya veteriner seçin.")
@@ -84,6 +99,7 @@ $(function () {
         saatleriGetir();
         if (!hizmet.val()) return;
 
+        mesaj.text("Veterinerler yükleniyor…");
         veterinerIstegi = $.getJSON(form.attr("data-veteriner-url"), { hizmetId: hizmet.val() })
             .done(function (kayitlar) {
                 if (sorguNo !== veterinerSorguNo) return;
@@ -100,5 +116,23 @@ $(function () {
     hizmet.on("change", () => veterinerleriGetir());
     hayvan.add(veteriner).add(tarih).on("change", () => saatleriGetir());
     saat.on("change", ozetiGuncelle);
+    saatler.on("click", "button", function () {
+        saat.val(this.value).trigger("change");
+    });
+    form.on("submit", function (event) {
+        if (gonderiliyor) {
+            event.preventDefault();
+            return;
+        }
+        if (event.isDefaultPrevented() || (typeof form.valid === "function" && !form.valid())) return;
+        gonderiliyor = true;
+        kaydet.prop("disabled", true).text("Kaydediliyor…");
+    });
+    $(window).on("pageshow", function (event) {
+        if (!event.originalEvent?.persisted) return;
+        gonderiliyor = false;
+        kaydet.text("Randevuyu Kaydet");
+        ozetiGuncelle();
+    });
     veterinerleriGetir(form.attr("data-veteriner"), varsayilanSaat);
 });

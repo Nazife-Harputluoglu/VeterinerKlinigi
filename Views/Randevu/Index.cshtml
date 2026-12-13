@@ -5,7 +5,7 @@
     ViewData["Title"] = admin ? "Randevular" : "Randevularım";
 }
 <partial name="~/Views/Randevu/_Bildirim.cshtml" />
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 @(veteriner ? "veteriner-calisma" : null)">
     <h1 class="h2 mb-0">@ViewData["Title"]</h1>
     @if (!veteriner)
     {
@@ -75,7 +75,13 @@
 </form>
 @if (Model.Kayitlar.Count == 0 && ViewData.ModelState.IsValid)
 {
-    <p>Gösterilecek randevu bulunamadı.</p>
+    <p class="bos-durum @(!admin && !veteriner ? "karakterli-bosluk" : null)">
+        @if (!admin && !veteriner)
+        {
+            <img src="~/images/klinik/golden-giris.webp" alt="" />
+        }
+        <span>Gösterilecek randevu bulunamadı.</span>
+    </p>
 }
 else if (Model.Kayitlar.Count > 0)
 {

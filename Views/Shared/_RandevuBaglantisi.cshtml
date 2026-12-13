@@ -1,0 +1,15 @@
+@model string
+@using VeterinerKlinigi.Kimlik
+@{
+    var uye = User.IsInRole(KullaniciRolleri.Uye)
+        && !User.IsInRole(KullaniciRolleri.Admin) && !User.IsInRole(KullaniciRolleri.Veteriner);
+    var hedef = Url.Action("Create", "Randevularim", new { area = "" });
+}
+@if (uye)
+{
+    <a class="btn btn-dark @Model" href="@hedef">Randevu Al <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+}
+else if (User.Identity?.IsAuthenticated != true)
+{
+    <a class="btn btn-dark @Model" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@hedef">Randevu Al <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>
+}

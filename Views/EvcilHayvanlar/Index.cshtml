@@ -1,4 +1,4 @@
-@model VeterinerKlinigi.ViewModels.EvcilHayvanListesiViewModel
+﻿@model VeterinerKlinigi.ViewModels.EvcilHayvanListesiViewModel
 @{ ViewData["Title"] = "Evcil Hayvanlarım"; }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -25,43 +25,52 @@
 </form>
 @if (Model.Hayvanlar.Count == 0)
 {
-    <p>@(string.IsNullOrWhiteSpace(Model.Ad) && string.IsNullOrWhiteSpace(Model.Tur)
-        ? "Henüz evcil hayvan kaydınız bulunmuyor."
-        : "Filtrelere uyan evcil hayvan kaydı bulunamadı.")</p>
+    <p class="bos-durum karakterli-bosluk">
+        <img src="~/images/klinik/golden-giris.webp" alt="" />
+        <span>@(string.IsNullOrWhiteSpace(Model.Ad) && string.IsNullOrWhiteSpace(Model.Tur)
+            ? "Henüz evcil hayvan kaydınız bulunmuyor."
+            : "Filtrelere uyan evcil hayvan kaydı bulunamadı.")</span>
+    </p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Hayvan adı</th>
-                    <th scope="col">Tür</th>
-                    <th scope="col">Irk</th>
-                    <th scope="col">Doğum tarihi</th>
-                    <th scope="col">Ağırlık (kg)</th>
-                    <th scope="col">İşlemler</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var hayvan in Model.Hayvanlar)
-                {
-                    <tr>
-                        <th scope="row">@hayvan.Bilgi.Ad</th>
-                        <td>@hayvan.Bilgi.Tur</td>
-                        <td>@hayvan.Bilgi.Irk</td>
-                        <td class="text-nowrap">@hayvan.Bilgi.DogumTarihi.ToString("dd.MM.yyyy")</td>
-                        <td>@hayvan.Agirlik</td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2">
-                                <a asp-action="Details" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                                <a asp-action="Edit" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-                                <a asp-action="Delete" asp-route-id="@hayvan.Bilgi.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="hayvan-profilleri">
+        @foreach (var hayvan in Model.Hayvanlar)
+        {
+            var bilgi = hayvan.Bilgi;
+            var tur = bilgi.Tur.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+            <article class="card hayvan-profili">
+                <div class="hayvan-profil-baslik">
+                    <span class="hayvan-profil-isareti" aria-hidden="true">
+                        @if (tur.Contains("kedi"))
+                        {
+                            <img src="~/images/klinik/tekir-kayit.webp" alt="" />
+                        }
+                        else if (tur.Contains("köpek"))
+                        {
+                            <img src="~/images/klinik/golden-giris.webp" alt="" />
+                        }
+                        else
+                        {
+                            <i class="pati"></i>
+                        }
+                    </span>
+                    <h2 class="h4 mb-0 text-break">@bilgi.Ad</h2>
+                </div>
+                <div class="card-body">
+                    <dl>
+                        <dt>Tür</dt><dd>@bilgi.Tur</dd>
+                        <dt>Irk</dt><dd>@bilgi.Irk</dd>
+                        <dt>Doğum tarihi</dt><dd>@bilgi.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+                        <dt>Ağırlık</dt><dd>@hayvan.Agirlik kg</dd>
+                    </dl>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Details" asp-route-id="@bilgi.Id" class="btn btn-sm btn-dark">Detay</a>
+                        <a asp-action="Edit" asp-route-id="@bilgi.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Delete" asp-route-id="@bilgi.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </div>
+                </div>
+            </article>
+        }
     </div>
 }

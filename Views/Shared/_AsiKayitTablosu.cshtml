@@ -4,7 +4,13 @@
 
 @if (ViewData.ModelState.IsValid && Model.Kayitlar.Count == 0)
 {
-    <p>Seçilen ölçütlere uygun aşı kaydı bulunmuyor.</p>
+    <p class="bos-durum @(!admin ? "karakterli-bosluk" : null)">
+        @if (!admin)
+        {
+            <img src="~/images/klinik/tekir-kayit.webp" alt="" />
+        }
+        <span>Seçilen ölçütlere uygun aşı kaydı bulunmuyor.</span>
+    </p>
 }
 else if (Model.Kayitlar.Count > 0)
 {

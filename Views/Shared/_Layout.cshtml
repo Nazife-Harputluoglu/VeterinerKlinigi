@@ -10,22 +10,26 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VeterinerKlinigi.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VeterinerKlinigi</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+<body class="@(ViewData["TamGenislik"] is true ? "ana-sayfa" : "islem-sayfasi")">
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+    <header class="site-baslik">
+        <nav class="navbar navbar-expand-xl" aria-label="Ana menü">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="marka-isareti" aria-hidden="true"><i class="pati"></i></span> @(ViewData["KlinikAdi"] as string ?? "Veteriner Kliniği")</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Gezinme menüsü">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div id="navbarSupportedContent" class="navbar-collapse collapse justify-content-between">
+                    <ul class="navbar-nav mx-xl-auto">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a>
                         </li>
                         @if (User.IsInRole(VeterinerKlinigi.Kimlik.KullaniciRolleri.Admin))
                         {
@@ -57,19 +61,24 @@
                         }
                     </ul>
                     <partial name="_LoginPartial" />
+                    <partial name="_RandevuBaglantisi" model="@("nav-randevu")" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <main id="icerik" class="@(ViewData["TamGenislik"] is true ? "" : "container py-4 py-lg-5")">
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VeterinerKlinigi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+    <footer class="site-alt pati-zemin">
+        <div class="container site-alt-icerik">
+            <a class="site-alt-marka" asp-area="" asp-controller="Home" asp-action="Index"><span class="pati" aria-hidden="true"></span> @(ViewData["KlinikAdi"] as string ?? "Veteriner Kliniği")</a>
+            <nav aria-label="Alt menü">
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="calisma-saatleri">Çalışma saatleri</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            </nav>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

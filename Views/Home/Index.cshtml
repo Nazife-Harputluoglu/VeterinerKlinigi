@@ -1,8 +1,117 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model VeterinerKlinigi.ViewModels.KlinikAnaSayfa
+@using System.Globalization
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["TamGenislik"] = true;
+    ViewData["KlinikAdi"] = Model.Ad;
+    var turkce = CultureInfo.GetCultureInfo("tr-TR");
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => ((int)g + 6) % 7);
+    var uye = User.IsInRole(VeterinerKlinigi.Kimlik.KullaniciRolleri.Uye)
+        && !User.IsInRole(VeterinerKlinigi.Kimlik.KullaniciRolleri.Admin)
+        && !User.IsInRole(VeterinerKlinigi.Kimlik.KullaniciRolleri.Veteriner);
+    string Saat(int dakika) => $"{dakika / 60:00}:{dakika % 60:00}";
+    string HizmetSimgesi(string ad)
+    {
+        var metin = ad.ToLower(turkce);
+        if (metin.Contains("aşı")) return "asi";
+        if (metin.Contains("diş") || metin.Contains("bakım") || metin.Contains("tıraş")) return "parilti";
+        return "saglik";
+    }
 }
+<section class="klinik-hero pati-zemin" aria-labelledby="karsilama-basligi">
+    <div class="hero-susler" aria-hidden="true"><i class="pati pati-bir"></i><i class="pati pati-iki"></i><i class="kemik"></i><i class="kivrim"></i></div>
+    <div class="hero-yazi">
+        @if (Model.Ad is not null)
+        {
+            <p class="klinik-adi">@Model.Ad</p>
+        }
+        <h1 id="karsilama-basligi">Küçük patiler,<br /><em>büyük sevgiler.</em></h1>
+        <p class="hero-aciklama">Patili dostlarınızın sağlığı için her adımda yanınızdayız.</p>
+        <partial name="_RandevuBaglantisi" model="@("hero-randevu")" />
+    </div>
+    <div class="hero-hayvan hero-kopek" aria-hidden="true"><img src="~/images/klinik/golden-hero.webp" alt="" fetchpriority="high" /></div>
+    <div class="hero-hayvan hero-kedi" aria-hidden="true"><img src="~/images/klinik/tekir-hero.webp" alt="" fetchpriority="high" /></div>
+</section>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="ana-icerik">
+    <section id="hizmetler" class="klinik-bolum" aria-labelledby="hizmet-baslik">
+        <div class="container">
+            <div class="bolum-basligi"><span class="cizgi-simge simge-saglik" aria-hidden="true"></span><h2 id="hizmet-baslik">Hizmetler</h2></div>
+            @if (Model.Hizmetler.Count == 0)
+            {
+                <p class="bos-durum">Şu anda listelenecek aktif hizmet bulunmuyor.</p>
+            }
+            else
+            {
+                <ul class="hizmet-izgara list-unstyled mb-0">
+                    @foreach (var hizmet in Model.Hizmetler)
+                    {
+                        <li><span class="cizgi-simge simge-@HizmetSimgesi(hizmet.Ad)" aria-hidden="true"></span>
+                            <h3>@hizmet.Ad</h3>
+                            <div><span>@hizmet.SureDakika dk</span><strong>@((hizmet.UcretKurus / 100m).ToString("N2", turkce)) TL</strong></div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+    <div class="container klinik-bilgileri">
+        <section id="veterinerler" class="klinik-ekip" aria-labelledby="ekip-baslik">
+            <div class="bolum-basligi"><span class="cizgi-simge simge-ekip" aria-hidden="true"></span><h2 id="ekip-baslik">Veteriner hekimler</h2></div>
+            @if (Model.Hekimler.Count == 0)
+            {
+                <p class="bos-durum">Şu anda listelenecek aktif veteriner hekim bulunmuyor.</p>
+            }
+            else
+            {
+                <ul class="hekim-listesi list-unstyled mb-0">
+                    @foreach (var hekim in Model.Hekimler)
+                    {
+                        <li><strong>@hekim.Ad</strong>
+                            <span>@(hekim.Uzmanliklar.Count > 0 ? string.Join(", ", hekim.Uzmanliklar) : "Uzmanlık bilgisi henüz eklenmedi.")</span></li>
+                    }
+                </ul>
+            }
+        </section>
+        <section id="calisma-saatleri" class="klinik-takvim pati-zemin" aria-labelledby="saat-baslik">
+            <div class="bolum-basligi"><span class="cizgi-simge simge-saat" aria-hidden="true"></span><h2 id="saat-baslik">Çalışma saatleri</h2></div>
+            @if (Model.Saatler.Count == 0)
+            {
+                <p class="bos-durum">Çalışma saatleri henüz yayımlanmadı.</p>
+            }
+            else
+            {
+                <p class="saat-bilgi"><span class="cizgi-simge simge-takvim" aria-hidden="true"></span> Türkiye yerel saati</p>
+                <dl class="klinik-saatler mb-0">
+                    @foreach (var gun in gunler)
+                    {
+                        var araliklar = Model.Saatler.Where(s => s.Gun == gun)
+                            .Select(s => $"{Saat(s.Baslangic)}–{Saat(s.Bitis)}").ToArray();
+                        <div><dt>@turkce.DateTimeFormat.GetDayName(gun)</dt>
+                            <dd>@(araliklar.Length > 0 ? string.Join(", ", araliklar) : "Kapalı")</dd></div>
+                    }
+                </dl>
+            }
+        </section>
+    </div>
+    <section class="klinik-bolum takip-bolumu pati-zemin" aria-labelledby="takip-baslik">
+        <div class="container">
+            <div class="takip-baslik">
+                <h2 id="takip-baslik">Patili dostunuzun kayıtları bir arada</h2>
+                <img src="~/images/klinik/golden-giris.webp" alt="" loading="lazy" />
+            </div>
+            <ul class="takip-izgara list-unstyled mb-0">
+                <li><span class="pati" aria-hidden="true"></span><h3>Evcil hayvan takibi</h3><p>Dostunuzun türünü, doğum tarihini ve ağırlığını kaydedin.</p>
+                    @if (uye) { <a asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlarım</a> }
+                    else if (User.Identity?.IsAuthenticated != true) { <a asp-area="Identity" asp-page="/Account/Register">Kayıt ol</a> }
+                </li>
+                <li><span class="cizgi-simge simge-asi" aria-hidden="true"></span><h3>Aşı geçmişi</h3><p>Uygulanan aşıları ve sonraki doz tarihlerini görüntüleyin.</p>
+                    @if (uye) { <a asp-controller="AsiKayitlari" asp-action="Index">Aşı geçmişim</a> }
+                </li>
+                <li><span class="cizgi-simge simge-takvim" aria-hidden="true"></span><h3>Randevu yönetimi</h3><p>Uygun saati seçin ve randevunuzun durumunu takip edin.</p>
+                    <partial name="_RandevuBaglantisi" model="@("takip-randevu")" />
+                </li>
+            </ul>
+        </div>
+    </section>
 </div>

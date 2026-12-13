@@ -1,0 +1,15 @@
+Klinik karakter illüstrasyonları
+
+golden-hero.webp — sağa doğru koşan Golden Retriever, ana sayfa
+tekir-hero.webp — sola doğru oyun pozunda gri-beyaz tekir, ana sayfa
+golden-giris.webp — ön ayaklarını uzatıp göz kırpan Golden Retriever, giriş
+tekir-kayit.webp — patisini kaldırarak selam veren gri-beyaz tekir, kayıt
+
+Dört görsel, proje için OpenAI ImageGen ile ayrı ayrı üretildi.
+Ortak üretim tarifi, akıcı koyu kahverengi konturlara ve yumuşak
+risograf dokulu gölgelere sahip retro çocuk kitabı tarzı,
+karakteristik yüz ifadeleri ve şeffaf arka plandır.
+PNG çıktıları, alfa kanalı korunarak yerel WebP dosyalarına dönüştürüldü.
+
+Kaynak ve çıktı sahipliği koşulları:
+https://openai.com/policies/terms-of-use/#content

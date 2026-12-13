@@ -80,10 +80,10 @@ internal static class RandevuGorunumu
     internal static string Saat(int dakika) => $"{dakika / 60:00}:{dakika % 60:00}";
     internal static (string Metin, string Renk) Durum(RandevuDurumu durum) => durum switch
     {
-        RandevuDurumu.Bekliyor => ("Bekliyor", "text-bg-warning"),
-        RandevuDurumu.Onaylandi => ("Onaylandı", "text-bg-success"),
-        RandevuDurumu.Reddedildi => ("Reddedildi", "text-bg-danger"),
-        RandevuDurumu.Tamamlandi => ("Tamamlandı", "text-bg-secondary"),
+        RandevuDurumu.Bekliyor => ("Bekliyor", "durum-bekliyor"),
+        RandevuDurumu.Onaylandi => ("Onaylandı", "durum-onaylandi"),
+        RandevuDurumu.Reddedildi => ("Reddedildi", "durum-reddedildi"),
+        RandevuDurumu.Tamamlandi => ("Tamamlandı", "durum-tamamlandi"),
         _ => ("Bilinmiyor", "text-bg-secondary")
     };
 }

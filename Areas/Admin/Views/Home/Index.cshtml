@@ -1,4 +1,5 @@
 @model GenelBakisViewModel
+@using VeterinerKlinigi.ViewModels
 @{
     ViewData["Title"] = "Genel Bakış";
     var istatistikler = new (string Baslik, int Sayi)[]
@@ -54,20 +55,13 @@
                     <tbody>
                         @foreach (var randevu in Model.SonRandevular)
                         {
-                            var durum = randevu.Durum switch
-                            {
-                                RandevuDurumu.Bekliyor => "Bekliyor",
-                                RandevuDurumu.Onaylandi => "Onaylandı",
-                                RandevuDurumu.Reddedildi => "Reddedildi",
-                                RandevuDurumu.Tamamlandi => "Tamamlandı",
-                                _ => "Bilinmiyor"
-                            };
+                            var durum = RandevuGorunumu.Durum(randevu.Durum);
                             <tr>
                                 <td>@randevu.HayvanAdi</td>
                                 <td>@randevu.VeterinerAdi</td>
                                 <td>@randevu.HizmetAdi</td>
                                 <td class="text-nowrap">@randevu.BaslangicYerel.ToString("dd.MM.yyyy HH:mm")</td>
-                                <td>@durum</td>
+                                <td><span class="badge @durum.Renk">@durum.Metin</span></td>
                             </tr>
                         }
                     </tbody>
