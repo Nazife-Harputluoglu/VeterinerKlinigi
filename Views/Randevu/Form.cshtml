@@ -50,7 +50,8 @@ else
             </div>
             <div class="col-md-6">
                 <label asp-for="Tarih" class="form-label"></label>
-                <input asp-for="Tarih" type="date" min="@bugun" class="form-control" required />
+                <input asp-for="Tarih" type="date" min="@bugun" class="form-control" required
+                       data-msg-min="Randevu tarihi bugünden önce olamaz." />
                 <span asp-validation-for="Tarih" class="text-danger"></span>
             </div>
             <div class="col-md-6">

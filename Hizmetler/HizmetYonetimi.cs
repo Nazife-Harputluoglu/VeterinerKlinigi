@@ -100,6 +100,11 @@ internal sealed class HizmetYonetimi(ApplicationDbContext veritabani, ILogger<Hi
                 return new("Randevu kaydı bulunan hizmet silinemez. Gelecekte bekleyen veya onaylanan randevusu yoksa hizmeti pasife alabilirsiniz.");
             }
 
+            if (await veritabani.VeterinerHizmetleri.AnyAsync(bag => bag.HizmetId == id, iptal))
+            {
+                return new("Bu hizmet veterinerlere atanmış olduğu için silinemez. Önce veteriner atamalarını kaldırınız.");
+            }
+
             veritabani.Hizmetler.Remove(hizmet);
             return new();
         }, iptal);

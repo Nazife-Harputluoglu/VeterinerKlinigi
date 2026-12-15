@@ -19,7 +19,8 @@
     </div>
     <div class="mb-3">
         <label asp-for="DogumTarihi" class="form-label"></label>
-        <input asp-for="DogumTarihi" type="date" max="@Model.EnGecDogumTarihi" class="form-control" />
+        <input asp-for="DogumTarihi" type="date" max="@Model.EnGecDogumTarihi" class="form-control"
+               data-msg-max="Doğum tarihi bugünden sonra olamaz." />
         <span asp-validation-for="DogumTarihi" class="text-danger"></span>
     </div>
     <div class="mb-3">

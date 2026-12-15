@@ -16,7 +16,8 @@
     </div>
     <div class="mb-3">
         <label asp-for="UygulamaTarihi" class="form-label"></label>
-        <input asp-for="UygulamaTarihi" type="date" max="@Model.EnGecUygulamaTarihi" class="form-control" />
+        <input asp-for="UygulamaTarihi" type="date" max="@Model.EnGecUygulamaTarihi" class="form-control"
+               data-msg-max="Uygulama tarihi bugünden sonra olamaz." />
         <span asp-validation-for="UygulamaTarihi" class="text-danger"></span>
     </div>
     <div class="mb-3">

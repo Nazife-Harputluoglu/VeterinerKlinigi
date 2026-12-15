@@ -63,7 +63,10 @@ builder.Services.AddAuthorization(options =>
             }));
 });
 builder.Services.AddControllersWithViews(options =>
-    options.Conventions.Add(new AdminYetkilendirmeKurali()));
+{
+    options.Conventions.Add(new AdminYetkilendirmeKurali());
+    TurkceDogrulamaMesajlari.Yapilandir(options);
+});
 builder.Services.AddScoped<IKlinikYonetimi, KlinikYonetimi>();
 builder.Services.AddScoped<IHizmetYonetimi, HizmetYonetimi>();
 builder.Services.AddScoped<IVeterinerYonetimi, VeterinerYonetimi>();

@@ -14,12 +14,12 @@
     </div>
     <div class="mb-3">
         <label asp-for="Baslangic" class="form-label"></label>
-        <input asp-for="Baslangic" type="time" step="60" class="form-control" />
+        <input asp-for="Baslangic" type="text" inputmode="numeric" placeholder="09:00" data-saat-girdisi class="form-control" />
         <span asp-validation-for="Baslangic" class="text-danger"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Bitis" class="form-label"></label>
-        <input asp-for="Bitis" type="text" maxlength="5" placeholder="18:00" aria-describedby="bitis-yardim" class="form-control" />
+        <input asp-for="Bitis" type="text" inputmode="numeric" placeholder="18:00" aria-describedby="bitis-yardim" data-saat-girdisi class="form-control" />
         <span asp-validation-for="Bitis" class="text-danger"></span>
     </div>
     <p id="bitis-yardim" class="form-text">Gün sonu için 24:00 girebilirsiniz.</p>

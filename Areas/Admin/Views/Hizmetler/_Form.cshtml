@@ -9,7 +9,10 @@
     </div>
     <div class="mb-3">
         <label asp-for="SureDakika" class="form-label"></label>
-        <input asp-for="SureDakika" type="number" min="1" max="1440" step="1" class="form-control" />
+        <input asp-for="SureDakika" type="number" min="1" max="1440" step="1" class="form-control"
+               data-msg-min="Hizmet süresi en az 1 dakika olmalıdır."
+               data-msg-max="Hizmet süresi en fazla 1440 dakika olmalıdır."
+               data-msg-step="Hizmet süresini tam dakika olarak girin." />
         <span asp-validation-for="SureDakika" class="text-danger"></span>
     </div>
     <div class="mb-3">
