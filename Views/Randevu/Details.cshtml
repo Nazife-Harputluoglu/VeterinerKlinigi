@@ -3,6 +3,7 @@
     ViewData["Title"] = "Randevu Detayı";
     var kayit = Model.Kayit;
     var veteriner = Model.Rol == KullaniciRolleri.Veteriner;
+    if (veteriner) Layout = "~/Views/VeterinerRandevulari/_PanelLayout.cshtml";
     var kararVerebilir = Model.Rol == KullaniciRolleri.Admin || veteriner;
     var bekliyor = kayit.Durum == RandevuDurumu.Bekliyor;
     var gelecekte = kayit.BaslangicUtc > Model.SimdiUtc;
@@ -11,7 +12,7 @@
 }
 <partial name="~/Views/Randevu/_Bildirim.cshtml" />
 <h1 class="h2 mb-4 @(veteriner ? "veteriner-calisma" : null)">@ViewData["Title"]</h1>
-<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 <div class="card card-body col-lg-8 mb-3">
     <partial name="~/Views/Randevu/_Bilgiler.cshtml" model="Model" />
 </div>
@@ -40,7 +41,17 @@
     <form asp-action="@(tamamla ? "Tamamla" : "MuayeneNotuKaydet")" asp-route-id="@kayit.Id"
           method="post" class="card card-body col-lg-8 muayene-formu">
         <label for="MuayeneNotu" class="form-label">Muayene notu</label>
-        <textarea id="MuayeneNotu" name="MuayeneNotu" class="form-control mb-3" maxlength="2000" rows="4">@(ViewData.ModelState.TryGetValue("MuayeneNotu", out var girdi) ? girdi.AttemptedValue : kayit.MuayeneNotu)</textarea>
+        <textarea id="MuayeneNotu" name="MuayeneNotu" class="form-control mb-3" maxlength="2000" rows="4" required
+                  data-val="true" data-val-required="Muayene notu boş bırakılamaz."
+                  data-val-regex="Muayene notu boş bırakılamaz." data-val-regex-pattern="[\s\S]*\S[\s\S]*">@(ViewData.ModelState.TryGetValue("MuayeneNotu", out var girdi) ? girdi.AttemptedValue : kayit.MuayeneNotu)</textarea>
+        @Html.ValidationMessage("MuayeneNotu", null, new { @class = "text-danger" })
         <div><button type="submit" class="btn btn-success">@(tamamla ? "Randevuyu Tamamla" : "Muayene Notunu Kaydet")</button></div>
     </form>
+}
+
+@section Scripts {
+    @if (tamamla || notDuzenle)
+    {
+        <partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml" />
+    }
 }

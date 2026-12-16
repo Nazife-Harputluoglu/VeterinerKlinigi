@@ -1,0 +1,54 @@
+@{
+    var eylem = ViewContext.RouteData.Values["action"] as string;
+    var menu = new (string Eylem, string Baslik)[]
+    {
+        ("GenelBakis", "Genel Bakış"),
+        ("Index", "Randevu Yönetimi"),
+        ("Muayeneler", "Muayene Kayıtları"),
+        ("Profil", "Profil Bilgileri")
+    };
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Veteriner Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/veteriner-paneli.css" asp-append-version="true" />
+</head>
+<body class="veteriner-paneli">
+    <a class="atla" href="#panel-icerigi">İçeriğe geç</a>
+    <header class="panel-ust">
+        <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3 px-3 px-lg-4 py-3">
+            <a asp-controller="VeterinerRandevulari" asp-action="GenelBakis" class="panel-marka">
+                <span class="pati" aria-hidden="true"></span> Veteriner Paneli
+            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-light">Ana Siteye Dön</a>
+                <form method="post" asp-antiforgery="true" asp-area="Identity" asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="btn btn-sm btn-outline-light">Çıkış Yap</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <div class="panel-yerlesim">
+        <nav class="panel-menu" aria-label="Veteriner paneli">
+            @foreach (var baglanti in menu)
+            {
+                var aktif = eylem == baglanti.Eylem || (eylem == "Details" && baglanti.Eylem == "Index");
+                <a asp-controller="VeterinerRandevulari" asp-action="@baglanti.Eylem"
+                   aria-current="@(aktif ? "page" : null)">@baglanti.Baslik</a>
+            }
+        </nav>
+        <main class="panel-icerik p-3 p-lg-4" id="panel-icerigi">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/dogrulama-mesajlari.js" asp-append-version="true"></script>
+</body>
+</html>

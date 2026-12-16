@@ -1,0 +1,34 @@
+@model VeterinerKlinigi.Hizmetler.VeterinerRandevuOzeti
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Genel Bakış";
+    var sayilar = new (string Baslik, int Sayi, string Renk, RandevuDurumu? Durum)[]
+    {
+        ("Bugünkü randevular", Model.Bugunku, "panel-bugun", null),
+        ("Bekleyen randevular", Model.Bekleyen, "durum-bekliyor", RandevuDurumu.Bekliyor),
+        ("Onaylanan randevular", Model.Onaylanan, "durum-onaylandi", RandevuDurumu.Onaylandi),
+        ("Tamamlanan randevular", Model.Tamamlanan, "durum-tamamlandi", RandevuDurumu.Tamamlandi)
+    };
+}
+<h1 class="mb-4">Genel Bakış</h1>
+<dl class="panel-ozet">
+    @foreach (var kart in sayilar)
+    {
+        <div class="card card-body panel-ozet-karti">
+            <dt><span class="panel-durum @kart.Renk" aria-hidden="true"></span>@kart.Baslik</dt>
+            <dd class="panel-sayi">@kart.Sayi</dd>
+            <dd class="mb-0 mt-auto">
+                @if (kart.Durum is RandevuDurumu durum)
+                {
+                    <a asp-action="Index" asp-route-durum="@((int)durum)" aria-label="@kart.Baslik listesini aç">Randevuları gör</a>
+                }
+                else
+                {
+                    var bugun = DateOnly.FromDateTime(VeterinerKlinigi.Hizmetler.RandevuZamani.YereleCevir(DateTime.UtcNow));
+                    var tarih = VeterinerKlinigi.ViewModels.RandevuGorunumu.TarihDegeri(bugun);
+                    <a asp-action="Index" asp-route-ilkTarih="@tarih" asp-route-sonTarih="@tarih">Bugünün randevularını gör</a>
+                }
+            </dd>
+        </div>
+    }
+</dl>

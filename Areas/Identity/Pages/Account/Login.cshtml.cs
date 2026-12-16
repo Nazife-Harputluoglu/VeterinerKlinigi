@@ -45,6 +45,10 @@ public class LoginModel(
                 {
                     hedef = Url.RouteUrl("admin", new { area = "Admin", controller = "Home", action = "Index" });
                 }
+                else if (hedef is null && await kullaniciYoneticisi.IsInRoleAsync(kullanici, KullaniciRolleri.Veteriner))
+                {
+                    hedef = Url.Action("GenelBakis", "VeterinerRandevulari", new { area = "" });
+                }
 
                 hedef ??= Url.Content("~/");
                 if (sonuc.RequiresTwoFactor)

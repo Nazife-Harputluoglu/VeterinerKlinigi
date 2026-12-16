@@ -60,6 +60,7 @@ public sealed class RandevuFiltreForm
 
 public sealed class MuayeneNotuForm
 {
+    [Required(ErrorMessage = "Muayene notu boş bırakılamaz.")]
     [Display(Name = "Muayene notu")]
     [StringLength(2000, ErrorMessage = "Muayene notu en fazla 2000 karakter olabilir.")]
     public string? MuayeneNotu { get; set; }

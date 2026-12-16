@@ -1,0 +1,15 @@
+@model VeterinerKlinigi.ViewModels.VeterinerPanelProfili
+@{
+    Layout = "_PanelLayout";
+    ViewData["Title"] = "Profil Bilgileri";
+}
+<h1 class="mb-4">Profil Bilgileri</h1>
+<section class="card card-body panel-profil" aria-labelledby="profil-adi">
+    <h2 class="h4 mb-3" id="profil-adi">@Model.AdSoyad</h2>
+    <dl class="kayit-bilgileri mb-0">
+        <dt>E-posta</dt><dd>@(Model.Eposta ?? "Belirtilmemiş")</dd>
+        <dt>Klinik</dt><dd>@Model.Klinik</dd>
+        <dt>Uzmanlıklar</dt><dd>@(Model.Uzmanliklar.Count == 0 ? "Atanmış uzmanlık yok." : string.Join(", ", Model.Uzmanliklar))</dd>
+        <dt>Hizmetler</dt><dd>@(Model.Hizmetler.Count == 0 ? "Atanmış hizmet yok." : string.Join(", ", Model.Hizmetler))</dd>
+    </dl>
+</section>

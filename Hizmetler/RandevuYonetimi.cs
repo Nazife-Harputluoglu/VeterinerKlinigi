@@ -95,6 +95,23 @@ internal sealed partial class RandevuYonetimi(
             .ThenByDescending(kayit => kayit.Id), yetki.Admin || yetki.Veteriner).ToListAsync(iptal);
     }
 
+    public async Task<VeterinerRandevuOzeti> VeterinerOzetiniGetirAsync(ClaimsPrincipal kullanici, CancellationToken iptal)
+    {
+        var yetki = YetkiyiAl(kullanici);
+        if (yetki is not { Veteriner: true }) return new(0, 0, 0, 0);
+
+        var bugun = DateOnly.FromDateTime(RandevuZamani.YereleCevir(DateTime.UtcNow));
+        var baslangic = RandevuZamani.UtcyeCevir(bugun);
+        var bitis = RandevuZamani.UtcyeCevir(bugun.AddDays(1));
+        return await Erisilebilir(yetki).GroupBy(_ => 1)
+            .Select(kayitlar => new VeterinerRandevuOzeti(
+                kayitlar.Count(kayit => kayit.BaslangicUtc >= baslangic && kayit.BaslangicUtc < bitis),
+                kayitlar.Count(kayit => kayit.Durum == RandevuDurumu.Bekliyor),
+                kayitlar.Count(kayit => kayit.Durum == RandevuDurumu.Onaylandi),
+                kayitlar.Count(kayit => kayit.Durum == RandevuDurumu.Tamamlandi)))
+            .SingleOrDefaultAsync(iptal) ?? new(0, 0, 0, 0);
+    }
+
     public async Task<RandevuBilgisi?> GetirAsync(ClaimsPrincipal kullanici, int id, CancellationToken iptal)
     {
         var yetki = YetkiyiAl(kullanici);
@@ -225,8 +242,9 @@ internal sealed partial class RandevuYonetimi(
                 case (RandevuDurumu.Onaylandi, RandevuDurumu.Tamamlandi) when yetki.Veteriner:
                     if (kayit.BitisUtc > simdi) return new("Randevu bitiş zamanı gelmeden tamamlanamaz.");
                     not = not?.Trim();
-                    if (not?.Length > 2000) return new("Muayene notu en fazla 2000 karakter olabilir.");
-                    kayit.MuayeneNotu = string.IsNullOrEmpty(not) ? null : not;
+                    if (string.IsNullOrEmpty(not)) return new("Muayene notu boş bırakılamaz.");
+                    if (not.Length > 2000) return new("Muayene notu en fazla 2000 karakter olabilir.");
+                    kayit.MuayeneNotu = not;
                     break;
                 default:
                     return new("Bu randevu için istenen durum değişikliği yapılamaz.");
@@ -246,8 +264,9 @@ internal sealed partial class RandevuYonetimi(
             if (kayit is null) return new(KayitBulunamadi: true);
             if (kayit.Durum != RandevuDurumu.Tamamlandi) return new("Muayene notu yalnızca tamamlanan randevulara kaydedilebilir.");
             not = not?.Trim();
-            if (not?.Length > 2000) return new("Muayene notu en fazla 2000 karakter olabilir.");
-            kayit.MuayeneNotu = string.IsNullOrEmpty(not) ? null : not;
+            if (string.IsNullOrEmpty(not)) return new("Muayene notu boş bırakılamaz.");
+            if (not.Length > 2000) return new("Muayene notu en fazla 2000 karakter olabilir.");
+            kayit.MuayeneNotu = not;
             return new();
         }, iptal);
 }

@@ -6,6 +6,7 @@ namespace VeterinerKlinigi.Hizmetler;
 public interface IRandevuYonetimi
 {
     Task<IReadOnlyList<RandevuBilgisi>> ListeleAsync(ClaimsPrincipal kullanici, RandevuFiltresi filtre, CancellationToken iptal);
+    Task<VeterinerRandevuOzeti> VeterinerOzetiniGetirAsync(ClaimsPrincipal kullanici, CancellationToken iptal);
     Task<RandevuBilgisi?> GetirAsync(ClaimsPrincipal kullanici, int id, CancellationToken iptal);
     Task<RandevuSecenekleri> SecenekleriGetirAsync(ClaimsPrincipal kullanici, bool formIcin, CancellationToken iptal);
     Task<IReadOnlyList<RandevuSecenegi>> VeterinerleriGetirAsync(ClaimsPrincipal kullanici, int hizmetId, CancellationToken iptal);
@@ -24,6 +25,8 @@ public sealed record RandevuKayitOzeti(int Id, string HayvanAdi, string Veterine
     DateTime BaslangicUtc, DateTime BitisUtc, int SureDakika, long UcretKurus, RandevuDurumu Durum);
 public sealed record RandevuFiltresi(int? EvcilHayvanId, int? HizmetId, int? VeterinerId, RandevuDurumu? Durum,
     DateOnly? IlkTarih, DateOnly? SonTarih);
+
+public sealed record VeterinerRandevuOzeti(int Bugunku, int Bekleyen, int Onaylanan, int Tamamlanan);
 
 public sealed record RandevuSecenegi(int Id, string Ad);
 public sealed record RandevuHizmetSecenegi(int Id, string Ad, int SureDakika, long UcretKurus);

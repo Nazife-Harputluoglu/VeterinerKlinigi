@@ -2,7 +2,8 @@
 @{
     var admin = Model.Rol == KullaniciRolleri.Admin;
     var veteriner = Model.Rol == KullaniciRolleri.Veteriner;
-    ViewData["Title"] = admin ? "Randevular" : "Randevularım";
+    ViewData["Title"] = veteriner ? "Randevu Yönetimi" : admin ? "Randevular" : "Randevularım";
+    if (veteriner) Layout = "~/Views/VeterinerRandevulari/_PanelLayout.cshtml";
 }
 <partial name="~/Views/Randevu/_Bildirim.cshtml" />
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 @(veteriner ? "veteriner-calisma" : null)">
