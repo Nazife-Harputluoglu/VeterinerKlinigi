@@ -1,0 +1,35 @@
+@model UyeListesi
+@{ ViewData["Title"] = "Üyeler"; }
+<h1 class="h2 mb-4">Üyeler</h1>
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-6">
+        <label for="eposta" class="form-label">E-posta adresi</label>
+        <input id="eposta" name="eposta" value="@Model.Eposta" class="form-control" />
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-success">Ara</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+@if (Model.Uyeler.Count == 0)
+{
+    <p class="bos-durum">Aramaya uygun üye bulunamadı.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">E-posta</th><th scope="col">Evcil hayvan sayısı</th><th scope="col">İşlem</th></tr></thead>
+            <tbody>
+                @foreach (var uye in Model.Uyeler)
+                {
+                    <tr>
+                        <th scope="row">@(uye.Eposta ?? "Belirtilmemiş")</th>
+                        <td>@uye.HayvanSayisi</td>
+                        <td><a asp-action="Details" asp-route-id="@uye.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

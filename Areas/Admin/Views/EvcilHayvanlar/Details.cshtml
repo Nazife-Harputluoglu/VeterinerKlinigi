@@ -1,0 +1,58 @@
+@using VeterinerKlinigi.ViewModels
+@model HayvanDetayi
+@{ ViewData["Title"] = "Evcil Hayvan Detayı"; }
+<h1 class="h2 mb-4">Evcil Hayvan Detayı</h1>
+<div class="card card-body mb-4">
+    <dl class="mb-0">
+        <dt>Ad</dt><dd>@Model.Hayvan.Ad</dd>
+        <dt>Tür</dt><dd>@Model.Hayvan.Tur</dd>
+        <dt>Irk</dt><dd>@Model.Hayvan.Irk</dd>
+        <dt>Sahip</dt><dd>@(Model.Hayvan.Sahip ?? "Belirtilmemiş")</dd>
+        <dt>Doğum tarihi</dt><dd>@Model.Hayvan.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+        <dt>Ağırlık</dt><dd class="mb-0">@EvcilHayvanForm.KilogramGoster(Model.Hayvan.AgirlikGram) kg</dd>
+    </dl>
+</div>
+<h2 class="h4 mb-3">Aşı Kayıtları</h2>
+@if (Model.Asilar.Count == 0)
+{
+    <p class="bos-durum">Bu hayvanın aşı kaydı bulunmuyor.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Aşı adı</th><th scope="col">Uygulama tarihi</th><th scope="col">Sonraki doz</th></tr></thead>
+            <tbody>
+                @foreach (var asi in Model.Asilar)
+                {
+                    <tr><th scope="row">@asi.Ad</th><td>@asi.UygulamaTarihi.ToString("dd.MM.yyyy")</td><td>@asi.SonrakiDozTarihi.ToString("dd.MM.yyyy")</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<h2 class="h4 mt-4 mb-3">Randevu Kayıtları</h2>
+@if (Model.Randevular.Count == 0)
+{
+    <p class="bos-durum">Bu hayvanın randevu kaydı bulunmuyor.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Hizmet</th><th scope="col">Veteriner</th><th scope="col">Tarih ve saat</th><th scope="col">Durum</th></tr></thead>
+            <tbody>
+                @foreach (var randevu in Model.Randevular)
+                {
+                    var durum = RandevuGorunumu.Durum(randevu.Durum);
+                    <tr>
+                        <th scope="row">@randevu.Hizmet</th><td>@randevu.Veteriner</td>
+                        <td class="text-nowrap">@RandevuGorunumu.YerelZaman(randevu.BaslangicUtc)</td>
+                        <td><span class="badge @durum.Renk">@durum.Metin</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Hayvan Listesine Dön</a>

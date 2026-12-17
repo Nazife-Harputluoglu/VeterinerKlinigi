@@ -1,0 +1,13 @@
+@model UyeDetayi
+@{ ViewData["Title"] = "Üye Detayı"; }
+<h1 class="h2 mb-4">Üye Detayı</h1>
+<div class="card card-body mb-4">
+    <dl class="mb-0">
+        <dt>E-posta</dt><dd>@(Model.Eposta ?? "Belirtilmemiş")</dd>
+        <dt>Kullanıcı adı</dt><dd>@(Model.KullaniciAdi ?? "Belirtilmemiş")</dd>
+        <dt>Evcil hayvan sayısı</dt><dd class="mb-0">@Model.Hayvanlar.Count</dd>
+    </dl>
+</div>
+<h2 class="h4 mb-3">Evcil Hayvanlar</h2>
+<partial name="_HayvanTablosu" model="Model.Hayvanlar" />
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Üye Listesine Dön</a>

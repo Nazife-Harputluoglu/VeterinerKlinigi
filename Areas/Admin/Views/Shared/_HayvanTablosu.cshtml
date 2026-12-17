@@ -1,0 +1,28 @@
+@using VeterinerKlinigi.ViewModels
+@model IReadOnlyList<HayvanOzet>
+@if (Model.Count == 0)
+{
+    <p class="bos-durum">Evcil hayvan kaydı bulunamadı.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th scope="col">Ad</th><th scope="col">Tür</th><th scope="col">Irk</th><th scope="col">Sahip</th><th scope="col">Doğum tarihi</th><th scope="col">Ağırlık</th><th scope="col">İşlem</th></tr></thead>
+            <tbody>
+                @foreach (var hayvan in Model)
+                {
+                    <tr>
+                        <th scope="row">@hayvan.Ad</th>
+                        <td>@hayvan.Tur</td>
+                        <td>@hayvan.Irk</td>
+                        <td>@(hayvan.Sahip ?? "Belirtilmemiş")</td>
+                        <td class="text-nowrap">@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="text-nowrap">@EvcilHayvanForm.KilogramGoster(hayvan.AgirlikGram) kg</td>
+                        <td><a asp-area="Admin" asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
